@@ -2,10 +2,9 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { renderToString } from 'react-dom/server';
 import { App } from './App';
-import { page } from './links';
+import { page, SITE } from './links';
 import { written } from './tools';
 
-const SITE = 'https://viranshul-p.github.io';
 const template = readFileSync('dist/index.html', 'utf8');
 const escape = (text: string) => text.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 

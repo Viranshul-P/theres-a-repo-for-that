@@ -1,3 +1,4 @@
+import { Badge } from '../Badge';
 import { editFile, page, searchFor } from '../links';
 import { written } from '../tools';
 
@@ -42,6 +43,8 @@ export function ToolPage({ id }: { id: string }) {
 
       <h2>People find this when they want to</h2>
       <ul>{tool.solves.map((text) => <li key={text}><a href={searchFor(text)}>{text}</a></li>)}</ul>
+
+      {tool.repo && <Badge id={id} />}
     </article>
   );
 }
