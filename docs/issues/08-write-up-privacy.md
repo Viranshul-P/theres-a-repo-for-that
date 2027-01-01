@@ -1,6 +1,6 @@
 ---
 title: Write up 3 tools for staying private online
-labels: easy, area: tools, good first issue
+labels: Easy, area: tools, good first issue
 ---
 
 People look for help with staying private online, and we have few or no write-ups for it.

@@ -1,6 +1,6 @@
 ---
 title: Show when a tool was last updated
-labels: easy, area: site, good first issue
+labels: Easy, area: site, good first issue
 ---
 
 A tool nobody has touched for a year may stop working. The data has the month of the last change, but the site does not show it.

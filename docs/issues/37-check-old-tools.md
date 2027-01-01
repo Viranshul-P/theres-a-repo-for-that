@@ -1,6 +1,6 @@
 ---
 title: Warn us when a listed tool is abandoned
-labels: medium, area: automation
+labels: Medium, area: automation
 ---
 
 Projects get archived, renamed or deleted. We should notice before our visitors do.

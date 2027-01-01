@@ -1,6 +1,6 @@
 ---
 title: Teach the search 10 more groups of words
-labels: easy, area: search, good first issue
+labels: Easy, area: search, good first issue
 ---
 
 The search knows that "photo", "picture" and "image" mean the same. It does not know many other words people use.

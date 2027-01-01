@@ -1,6 +1,6 @@
 ---
 title: Write up 3 tools for writing and office work
-labels: easy, area: tools, good first issue
+labels: Easy, area: tools, good first issue
 ---
 
 People look for help with writing and office work, and we have few or no write-ups for it.

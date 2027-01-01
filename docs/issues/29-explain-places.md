@@ -1,6 +1,6 @@
 ---
 title: Explain "command line" and "your own server"
-labels: easy, area: site, good first issue
+labels: Easy, area: site, good first issue
 ---
 
 Results say "Runs on: command line" or "your own server". Many people do not know what that means, and only find out after downloading.

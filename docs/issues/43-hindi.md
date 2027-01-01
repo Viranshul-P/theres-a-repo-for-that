@@ -1,6 +1,6 @@
 ---
 title: Offer the site in a second language
-labels: hard, area: site
+labels: Hard, area: site
 ---
 
 Many people would rather search in their own language.

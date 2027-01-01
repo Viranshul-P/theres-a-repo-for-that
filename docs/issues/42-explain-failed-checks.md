@@ -1,6 +1,6 @@
 ---
 title: Explain failed checks to people who do not code
-labels: hard, area: automation
+labels: Hard, area: automation
 ---
 
 Someone who adds a tool in the browser sees only a red cross when a field is wrong. Finding the reason means reading a log.

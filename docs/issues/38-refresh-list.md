@@ -1,6 +1,6 @@
 ---
 title: Refresh the list from GitHub every month
-labels: hard, area: automation
+labels: Hard, area: automation
 ---
 
 `npm run collect` runs by hand on a maintainer's computer, so the list gets old.

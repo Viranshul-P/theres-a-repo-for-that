@@ -1,6 +1,6 @@
 ---
 title: Make a tool that blacks out text in a PDF for good
-labels: hard, area: made here, wanted
+labels: Hard, area: made here, wanted
 ---
 
 Someone [asked for this](https://softwarerecs.stackexchange.com/q/84152) and never got an answer: "Simple open source PDF-editor for redacting"

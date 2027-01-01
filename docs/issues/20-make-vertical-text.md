@@ -1,6 +1,6 @@
 ---
 title: Make a text editor that writes from top to bottom
-labels: easy, area: made here, wanted, good first issue
+labels: Easy, area: made here, wanted, good first issue
 ---
 
 Someone [asked for this](https://softwarerecs.stackexchange.com/q/1794) and never got an answer: "Plain text editor that supports vertical text (for Chinese, Japanese, etc)"

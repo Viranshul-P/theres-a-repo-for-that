@@ -1,6 +1,6 @@
 ---
 title: Write up 3 tools for Android phones
-labels: easy, area: tools, good first issue
+labels: Easy, area: tools, good first issue
 ---
 
 People look for help with Android phones, and we have few or no write-ups for it.

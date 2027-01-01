@@ -1,6 +1,6 @@
 ---
 title: Add a button that clears the search
-labels: easy, area: site, good first issue
+labels: Easy, area: site, good first issue
 ---
 
 On a phone, removing a long question letter by letter takes a while.

@@ -1,6 +1,6 @@
 ---
 title: Write up 3 tools for money and small businesses
-labels: easy, area: tools, good first issue
+labels: Easy, area: tools, good first issue
 ---
 
 People look for help with money and small businesses, and we have few or no write-ups for it.

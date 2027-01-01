@@ -1,6 +1,6 @@
 ---
 title: Try our tools for "Files and sharing" and correct the steps
-labels: easy, area: tools, good first issue
+labels: Easy, area: tools, good first issue
 ---
 
 Nobody has followed the steps for these tools yet, and the site says so. Some may be wrong or out of date.

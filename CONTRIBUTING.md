@@ -69,9 +69,9 @@ Change something and the page updates by itself. Before you open a pull request,
 
 | Label | How much work |
 | --- | --- |
-| `easy` | 1 to 3 hours. The issue says exactly what to do |
-| `medium` | Half a day to a day |
-| `hard` | Several days. Comment your plan first and wait for an OK |
+| `Easy` | 1 to 3 hours. The issue says exactly what to do |
+| `Medium` | Half a day to a day |
+| `Hard` | Several days. Comment your plan first and wait for an OK |
 
 - Take up to **2 issues** at a time. Cannot finish? Comment `/release`. That is completely fine.
 - After **7 days** without news, we may give the issue to someone else.

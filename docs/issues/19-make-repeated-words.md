@@ -1,6 +1,6 @@
 ---
 title: Make a tool that finds repeated words in a text
-labels: easy, area: made here, wanted, good first issue
+labels: Easy, area: made here, wanted, good first issue
 ---
 
 Someone [asked for this](https://softwarerecs.stackexchange.com/q/11423) and never got an answer: "Program to search for word repetitions in text documents"

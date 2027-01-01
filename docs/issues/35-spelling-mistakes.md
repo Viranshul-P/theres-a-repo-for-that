@@ -1,6 +1,6 @@
 ---
 title: Find tools despite spelling mistakes
-labels: medium, area: search
+labels: Medium, area: search
 ---
 
 "Find dublicate photos" finds too little.

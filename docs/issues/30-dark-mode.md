@@ -1,6 +1,6 @@
 ---
 title: Add a dark theme
-labels: easy, area: site, good first issue
+labels: Easy, area: site, good first issue
 ---
 
 The site is bright at night.

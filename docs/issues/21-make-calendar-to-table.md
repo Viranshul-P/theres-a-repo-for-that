@@ -1,6 +1,6 @@
 ---
 title: Make a tool that turns a calendar file into a table
-labels: medium, area: made here, wanted
+labels: Medium, area: made here, wanted
 ---
 
 Someone [asked for this](https://softwarerecs.stackexchange.com/q/23557) and never got an answer: "Software to parse an .ics calendar file"

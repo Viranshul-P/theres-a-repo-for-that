@@ -1,6 +1,6 @@
 ---
 title: Make a tool that draws a decision tree
-labels: medium, area: made here, wanted
+labels: Medium, area: made here, wanted
 ---
 
 Someone [asked for this](https://softwarerecs.stackexchange.com/q/72523) and never got an answer: "Is there any tool for making decision trees and then converting theme into JSON/XML format?"

@@ -1,6 +1,6 @@
 ---
 title: Test the site in a real browser
-labels: medium, area: automation
+labels: Medium, area: automation
 ---
 
 Our tests check the data and the logic, but nobody clicks on anything.

@@ -1,6 +1,6 @@
 ---
 title: Make the site work without internet
-labels: medium, area: site
+labels: Medium, area: site
 ---
 
 The tools made here run on your own device, but you still need the internet to open them.

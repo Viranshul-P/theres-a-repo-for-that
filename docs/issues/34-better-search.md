@@ -1,6 +1,6 @@
 ---
 title: Fix 5 real questions the search gets wrong
-labels: medium, area: search
+labels: Medium, area: search
 ---
 
 `npm run score` runs real questions that people asked, and lists the ones where the right tool is not in the first ten.

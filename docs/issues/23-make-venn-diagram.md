@@ -1,6 +1,6 @@
 ---
 title: Make a tool that draws a Venn diagram to scale
-labels: medium, area: made here, wanted
+labels: Medium, area: made here, wanted
 ---
 
 Someone [asked for this](https://softwarerecs.stackexchange.com/q/25706) and never got an answer: "Library to generate a scaled, 4-set Venn diagram"

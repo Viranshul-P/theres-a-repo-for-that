@@ -1,6 +1,6 @@
 ---
 title: Jump to the search box with the / key
-labels: easy, area: site, good first issue
+labels: Easy, area: site, good first issue
 ---
 
 On many sites, `/` puts the cursor in the search box. Here you have to click.

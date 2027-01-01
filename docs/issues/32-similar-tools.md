@@ -1,6 +1,6 @@
 ---
 title: Show similar tools on a tool page
-labels: medium, area: site
+labels: Medium, area: site
 ---
 
 If a tool does not fit, people have to go back and search again.

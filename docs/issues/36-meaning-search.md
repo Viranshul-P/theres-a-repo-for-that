@@ -1,6 +1,6 @@
 ---
 title: Search by meaning, not only by words
-labels: hard, area: search
+labels: Hard, area: search
 ---
 
 "My laptop is out of room" has no word in common with "find the biggest folders". Word lists only go so far.

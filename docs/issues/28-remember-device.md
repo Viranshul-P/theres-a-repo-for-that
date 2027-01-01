@@ -1,6 +1,6 @@
 ---
 title: Remember the chosen device
-labels: easy, area: site, good first issue
+labels: Easy, area: site, good first issue
 ---
 
 Someone who chose "Android" has to choose it again on every visit.

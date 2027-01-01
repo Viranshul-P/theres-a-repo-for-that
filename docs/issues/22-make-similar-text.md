@@ -1,6 +1,6 @@
 ---
 title: Make a tool that finds the same passages in several files
-labels: medium, area: made here, wanted
+labels: Medium, area: made here, wanted
 ---
 
 Someone [asked for this](https://softwarerecs.stackexchange.com/q/39903) and never got an answer: "Find similar fragments in several text files"

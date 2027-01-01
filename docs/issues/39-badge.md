@@ -1,6 +1,6 @@
 ---
 title: Make a badge projects can put in their README
-labels: medium, area: site
+labels: Medium, area: site
 ---
 
 Projects that are listed may want to show it, and their visitors would find us.
