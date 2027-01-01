@@ -1,3 +1,4 @@
+import { RunHelp } from './RunHelp';
 import { page } from './links';
 import type { Tool } from './tools';
 
@@ -14,6 +15,7 @@ export function ToolRow({ tool }: { tool: Tool }) {
         {tool.stars > 0 && `${short.format(tool.stars)} stars. `}
         {!tool.id && <>Found on GitHub, not checked by us. <a href={page(`add/?repo=${tool.repo}`)}>Write it up</a></>}
       </p>
+      <RunHelp places={tool.runsOn} />
     </li>
   );
 }
