@@ -1,34 +1,36 @@
 import { RunHelp } from './RunHelp';
-import { page } from './links';
+import { useText } from './language';
 import type { Tool } from './tools';
 
-const short = new Intl.NumberFormat('en', { notation: 'compact' });
-
-const monthName = new Intl.DateTimeFormat('en', { month: 'long', year: 'numeric', timeZone: 'UTC' });
-
 function LastUpdated({ updated }: { updated?: string }) {
+  const { lang, t, rich } = useText();
   if (!updated || !/^\d{4}-(0[1-9]|1[0-2])$/.test(updated)) return null;
   const [year, month] = updated.split('-').map(Number);
   const now = new Date();
   // Only the month is known: do not mark the anniversary month as over a year old.
   const old = (now.getUTCFullYear() - year) * 12 + now.getUTCMonth() + 1 - month > 12;
   return <span className={old ? 'old-update' : undefined}>
-    Updated in <time dateTime={updated}>{monthName.format(new Date(`${updated}-01T00:00:00Z`))}</time>.
-    {old && ' Over a year ago.'}
+    {rich('result.updated', { date: (
+      <time dateTime={updated}>
+        {new Intl.DateTimeFormat(lang, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${updated}-01T00:00:00Z`))}
+      </time>
+    ) })}
+    {old && ` ${t('result.old')}`}
   </span>;
 }
 
 export function ToolRow({ tool }: { tool: Tool }) {
+  const { lang, t, link, inEnglish } = useText();
   const github = `https://github.com/${tool.repo}`;
   return (
     <li>
-      <h3><a href={tool.id ? page(`tool/${tool.id}/`) : github}>{tool.name}</a></h3>
-      <p dir="auto">{tool.about}</p>
+      <h3><a href={tool.id ? link(`tool/${tool.id}/`) : github}>{tool.name}</a></h3>
+      <p dir="auto" lang={inEnglish}>{tool.about}</p>
       <p className="quiet">
-        Runs on: {tool.runsOn.join(', ')}.{' '}
-        {tool.stars > 0 && `${short.format(tool.stars)} stars. `}
+        {t('result.runsOn', { places: tool.runsOn.map((place) => t(`place.${place}`)).join(', ') })}{' '}
+        {tool.stars > 0 && `${t('result.stars', { count: new Intl.NumberFormat(lang, { notation: 'compact' }).format(tool.stars) })} `}
         <LastUpdated updated={tool.updated} />{' '}
-        {!tool.id && <>Found on GitHub, not checked by us. <a href={page(`add/?repo=${tool.repo}`)}>Write it up</a></>}
+        {!tool.id && <>{t('result.unchecked')} <a href={link(`add/?repo=${tool.repo}`)}>{t('result.writeUp')}</a></>}
       </p>
       <RunHelp places={tool.runsOn} />
     </li>

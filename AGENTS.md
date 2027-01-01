@@ -15,6 +15,7 @@ All of it runs in the browser. There is no server. `npm run build` writes every 
 
 | Path | What is in it |
 | --- | --- |
+| `languages/*.json` | The words on the pages, one file per language. New words go in `en.json` |
 | `tools/*.json` | One write-up per file. The file name is its address on the site |
 | `public/made/*/index.html` | Tools made here, one file each |
 | `data/github.json` | Collected by `npm run collect`. Never edit it by hand |
