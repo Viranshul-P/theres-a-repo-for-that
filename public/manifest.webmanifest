@@ -1,0 +1,18 @@
+{
+  "name": "There's a Repo for That",
+  "short_name": "Repo for That",
+  "description": "Say what you want to do in plain words and find a free, open-source tool that does it.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#111111",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
