@@ -1,5 +1,6 @@
 import MiniSearch from 'minisearch';
 import sameMeaning from '../data/same-meaning.json';
+import type { Meaning } from './meaning';
 import type { Tool } from './tools';
 
 // Words that say nothing about the problem: "is there a free app to ..."
@@ -23,6 +24,12 @@ export function stem(word: string): string {
 }
 
 const words = (text: string) => text.toLowerCase().normalize('NFKD').match(/[\p{L}\p{N}]+/gu) ?? [];
+
+/** The words of a text without filler, whole, for comparing meaning. */
+export const textWords = (text: string) => words(text.normalize('NFKD').replace(/\p{M}/gu, '')).filter((word) => !FILLER.has(word));
+
+/** A tool that shares no word with the question is listed only if its meaning is at least this close. */
+const CLOSE_ENOUGH = 0.3;
 
 const meanings = new Map<string, string[]>();
 const phrases: [string, string][] = [];
@@ -49,7 +56,8 @@ export function keyWords(question: string): string[] {
 export type Result = { tool: Tool; fits: boolean };
 export type Finder = (question: string, limit?: number) => Result[];
 
-export function makeFinder(tools: Tool[]): Finder {
+/** `meaning` arrives after the page has loaded. Until then, only words are compared. */
+export function makeFinder(tools: Tool[], meaning?: Meaning): Finder {
   const index = new MiniSearch<Tool>({
     idField: 'key',
     fields: ['name', 'about', 'topics'],
@@ -83,14 +91,28 @@ export function makeFinder(tools: Tool[]): Finder {
         totals.set(key, { score: total.score + score, covered: total.covered + 1 });
       }
     }
-    return [...totals]
-      .map(([key, { score, covered }]) => {
+    const found = new Map(
+      [...totals].map(([key, { score, covered }]) => {
         const tool = byKey.get(key)!;
         const share = covered / asked.length;
         // A line in `solves` that says the same is the best sign there is: a person wrote it for this problem.
         const sameLine = Math.max(0, ...(solved.get(key) ?? []).map((line) => asked.filter((word) => line.has(word)).length / Math.max(asked.length, line.size)));
-        return { tool, fits: share > 0.5, score: score * share * Math.log10(tool.stars + 10) * (1 + 16 * sameLine ** 2) };
-      })
+        return [key, { tool, fits: share > 0.5, score: score * share * Math.log10(tool.stars + 10) * (1 + 16 * sameLine ** 2) }];
+      }),
+    );
+    if (meaning) {
+      // Word scores are brought to at most 1, then closeness in meaning is added. Meaning alone never makes a tool fit.
+      const most = Math.max(0, ...[...found.values()].map(({ score }) => score)) || 1;
+      for (const result of found.values()) result.score /= most;
+      const close = meaning(textWords(question));
+      tools.forEach((tool, i) => {
+        const add = Math.max(0, close[i]) ** 3 * Math.log10(tool.stars + 10);
+        const result = found.get(tool.key);
+        if (result) result.score += add;
+        else if (close[i] >= CLOSE_ENOUGH) found.set(tool.key, { tool, fits: false, score: add });
+      });
+    }
+    return [...found.values()]
       .sort((a, b) => b.score - a.score || b.tool.stars - a.tool.stars)
       .slice(0, limit)
       .map(({ tool, fits }) => ({ tool, fits }));
