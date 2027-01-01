@@ -11,6 +11,10 @@ describe('similarTools', () => {
     expect(similarTools('losslesscut', written)).toContain('handbrake');
   });
 
+  it('does not show KeePassXC for Anki', () => {
+    expect(similarTools('anki', written)).not.toContain('keepassxc');
+  });
+
   it('shows nothing when nothing is similar', () => {
     const tools = new Map([['a', tool(['draw a diagram'])], ['b', tool(['split a bill'])]]);
     expect(similarTools('a', tools)).toEqual([]);
