@@ -1,5 +1,5 @@
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
-import { describe, expect, it } from 'vitest';
+import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { beforeAll, describe, expect, it } from 'vitest';
 import { GROUPS, PLACES, runsFor, written } from '../src/tools';
 
 const KEYS = ['name', 'repo', 'site', 'about', 'group', 'solves', 'runsOn', 'steps', 'watchOut', 'triedBy'];
@@ -33,6 +33,13 @@ export function problems(id: string, tool: Record<string, any>): string[] {
 }
 
 describe('files in tools/', () => {
+  beforeAll(() => {
+    if (!process.env.TOOL_REPORT) return;
+    const lines = [...written].flatMap(([id, tool]) =>
+      problems(id, tool).map(message => id + ': ' + message));
+    writeFileSync(process.env.TOOL_REPORT, lines.join('\n').slice(0, 3000));
+  });
+
   it.each([...written])('%s is filled in correctly', (id, tool) => expect(problems(id, tool)).toEqual([]));
 
   it('lists every GitHub project once', () => {

@@ -1,0 +1,101 @@
+name: Explain tool checks
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+
+permissions:
+  actions: read
+  pull-requests: write
+
+concurrency:
+  group: tool-feedback-${{ github.event.workflow_run.head_repository.id }}-${{ github.event.workflow_run.head_branch }}
+  cancel-in-progress: false
+
+jobs:
+  explain:
+    if: github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion != 'cancelled'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      # No checkout. The only input from the PR is a bounded text file.
+      - name: Update the check explanation
+        shell: python
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          import io, json, os, subprocess, unicodedata, zipfile
+          from pathlib import Path
+          from urllib.parse import urlencode
+
+          run = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text())["workflow_run"]
+          base = "repos/" + os.environ["GITHUB_REPOSITORY"]
+          marker = "<!-- tool-check-feedback -->"
+
+          def api(path, *args):
+              return json.loads(subprocess.check_output(["gh", "api", base + path, *args]))
+
+          def pages(path):
+              return [row for page in api(path, "--paginate", "--slurp") for row in page]
+
+          def report():
+              name = "tool-report-" + str(run["run_attempt"])
+              items = api(f"/actions/runs/{run['id']}/artifacts?name={name}")["artifacts"]
+              if len(items) != 1 or items[0]["expired"] or items[0]["size_in_bytes"] > 16384:
+                  return ""
+              url = base + f"/actions/artifacts/{items[0]['id']}/zip"
+              with subprocess.Popen(["gh", "api", url], stdout=subprocess.PIPE) as proc:
+                  data = proc.stdout.read(16385)
+                  if len(data) > 16384:
+                      proc.kill()
+                      return ""
+                  if proc.wait() != 0:
+                      return ""
+              with zipfile.ZipFile(io.BytesIO(data)) as archive:
+                  if archive.namelist() != ["tool-report.txt"]:
+                      return ""
+                  info = archive.infolist()[0]
+                  if info.file_size > 12000 or info.compress_type not in (0, 8):
+                      return ""
+                  with archive.open(info) as stream:
+                      text = stream.read(12001).decode("utf-8", "replace")
+              # Keep line breaks, remove invisible controls and prevent closing the fence.
+              return "".join(c for c in text[:3000] if c == "\n" or
+                             not unicodedata.category(c).startswith("C")).replace(chr(96), "'").strip()
+
+          def main():
+              source = run["head_repository"]
+              if not source:
+                  return
+              query = urlencode({"head": source["owner"]["login"] + ":" + run["head_branch"], "state": "open"})
+              matches = [p for p in pages("/pulls?" + query) if p["head"]["sha"] == run["head_sha"]
+                         and (p["head"]["repo"] or {}).get("id") == source["id"]]
+              if len(matches) != 1:
+                  return
+              number = matches[0]["number"]
+              path = f"/issues/{number}/comments"
+              old = next((c for c in pages(path) if c["user"]["login"] == "github-actions[bot]"
+                          and c["body"].startswith(marker + "\n")), None)
+              if run["conclusion"] == "success":
+                  if not old:
+                      return
+                  message = "The checks pass now. Thank you for fixing this!"
+              else:
+                  try:
+                      text = report()
+                  except (ValueError, RuntimeError, zipfile.BadZipFile, subprocess.CalledProcessError):
+                      text = ""
+                  if not text:
+                      return
+                  fence = chr(96) * 3
+                  message = "Please check these fields in your tool file.\n\n" + fence + "text\n" + text + "\n" + fence
+              body = marker + "\n" + message
+              if old and old["body"] == body:
+                  return
+              current = api(f"/pulls/{number}")
+              if current["state"] != "open" or current["head"]["sha"] != run["head_sha"]:
+                  return
+              target = f"/issues/comments/{old['id']}" if old else path
+              api(target, "-X", "PATCH" if old else "POST", "-f", "body=" + body)
+
+          main()
