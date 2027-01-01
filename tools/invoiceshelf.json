@@ -1,0 +1,21 @@
+{
+  "name": "InvoiceShelf",
+  "repo": "InvoiceShelf/InvoiceShelf",
+  "site": "https://invoiceshelf.com",
+  "about": "Sends invoices, quotes, and payment reminders, and tracks business expenses on your own server.",
+  "group": "Home, money and habits",
+  "solves": [
+    "send invoices and track business expenses",
+    "create quotes and recurring bills",
+    "run my own invoicing web app"
+  ],
+  "runsOn": [
+    "your own server"
+  ],
+  "steps": [
+    "Set up InvoiceShelf on your server using the guide on invoiceshelf.com.",
+    "Add your company details, tax rates, and customers.",
+    "Create an estimate or invoice and send it as a PDF."
+  ],
+  "watchOut": "Needs your own server or Docker to run."
+}
