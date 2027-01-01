@@ -1,9 +1,12 @@
 import { Badge } from '../Badge';
+import { RunHelp } from '../RunHelp';
 import { editFile, page, searchFor } from '../links';
+import { similarTools } from '../similar';
 import { written } from '../tools';
 
 export function ToolPage({ id }: { id: string }) {
   const tool = written.get(id)!;
+  const similar = similarTools(id, written);
   return (
     <article className="wide tool">
       <h1>{tool.name}</h1>
@@ -30,6 +33,7 @@ export function ToolPage({ id }: { id: string }) {
       <h2>Runs on</h2>
       <p>{tool.runsOn.join(', ')}</p>
 
+      <RunHelp places={tool.runsOn} />
       <h2>Does it work?</h2>
       {tool.triedBy?.length ? (
         <ul>
@@ -43,6 +47,17 @@ export function ToolPage({ id }: { id: string }) {
 
       <h2>People find this when they want to</h2>
       <ul>{tool.solves.map((text) => <li key={text}><a href={searchFor(text)}>{text}</a></li>)}</ul>
+
+      {similar.length > 0 && (
+        <>
+          <h2>Similar tools</h2>
+          <ul>
+            {similar.map((other) => (
+              <li key={other}><a href={page(`tool/${other}/`)}>{written.get(other)!.name}</a>: {written.get(other)!.about}</li>
+            ))}
+          </ul>
+        </>
+      )}
 
       {tool.repo && <Badge id={id} />}
     </article>
