@@ -11,6 +11,7 @@ it('says nothing about a healthy project, whatever the letter case', () => {
 
 it('finds each kind of trouble', () => {
   expect(problem('a/b', { status: 404, data: null }, now)).toMatch('gone');
+  expect(problem('a/b', { status: 451, data: null }, now)).toBe('gone: GitHub has blocked it');
   expect(problem('a/b', ok({ archived: true }), now)).toBe('archived');
   expect(problem('a/b', ok({ full_name: 'c/d' }), now)).toBe('renamed to c/d');
   expect(problem('a/b', ok({ pushed_at: '2024-06-01T00:00:00Z' }), now)).toBe('not updated since 2024-06-01');

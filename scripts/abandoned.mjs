@@ -10,6 +10,8 @@ const TWO_YEARS = 2 * 365 * 864e5;
 // answer is { status, data } from GET /repos/{repo}. Returns what is wrong, or null.
 export function problem(repo, { status, data }, now = Date.now()) {
   if (status === 404) return 'gone: GitHub cannot find it';
+  // 451: taken down for legal reasons. One such project must not stop the check for all.
+  if (status === 451) return 'gone: GitHub has blocked it';
   // Anything else unexpected is our problem, not the project's. Stop, so we never report it as abandoned.
   if (status !== 200) throw new Error(`GitHub answered ${status} for ${repo}`);
   const found = [];
