@@ -35,6 +35,8 @@ export type Tool = {
   about: string;
   runsOn: Place[];
   stars: number;
+  /** Month of the last change on GitHub, when known (YYYY-MM). */
+  updated?: string;
   repo?: string;
   topics?: string[];
   /** Only on tools with their own page. */
@@ -68,7 +70,7 @@ export function joinTools(collected: Collected[]): Tool[] {
   const mine = [...written].map(([id, tool]): Tool => {
     const github = byRepo.get(tool.repo?.toLowerCase() ?? '');
     if (github) byRepo.delete(github.repo.toLowerCase());
-    return { ...tool, key: id, id, stars: github?.stars ?? 0, topics: github?.topics };
+    return { ...tool, key: id, id, stars: github?.stars ?? 0, topics: github?.topics, updated: github?.updated };
   });
   return [...mine, ...[...byRepo.values()].map((tool) => ({ ...tool, key: tool.repo, name: tool.repo.split('/')[1] }))];
 }

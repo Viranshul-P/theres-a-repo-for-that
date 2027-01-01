@@ -1,3 +1,4 @@
+import { RunHelp } from '../RunHelp';
 import { editFile, page, searchFor } from '../links';
 import { similarTools } from '../similar';
 import { written } from '../tools';
@@ -31,6 +32,7 @@ export function ToolPage({ id }: { id: string }) {
       <h2>Runs on</h2>
       <p>{tool.runsOn.join(', ')}</p>
 
+      <RunHelp places={tool.runsOn} />
       <h2>Does it work?</h2>
       {tool.triedBy?.length ? (
         <ul>

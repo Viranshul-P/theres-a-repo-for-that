@@ -1,4 +1,4 @@
-import { useDeferredValue, useEffect, useMemo, useState } from 'react';
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { ToolRow } from '../ToolRow';
 import { askFor, page, searchFor } from '../links';
 import { DEVICES, runsFor, type Device } from '../tools';
@@ -21,6 +21,20 @@ export function Home() {
   const [device, setDevice] = useState<Device | ''>('');
   const [limit, setLimit] = useState(SHOWN);
   const { find, state, count } = useFinder();
+  const searchRef = useRef<HTMLInputElement>(null);
+
+  // Pressing "/" anywhere outside a text field jumps to the search box.
+  useEffect(() => {
+    function onKey(event: KeyboardEvent) {
+      if (event.key !== '/' || event.metaKey || event.ctrlKey || event.altKey) return;
+      const target = event.target as HTMLElement | null;
+      if (target && (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))) return;
+      event.preventDefault();
+      searchRef.current?.focus();
+    }
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, []);
 
   // The address is only known in the browser, not when the page is built.
   useEffect(() => {
@@ -51,7 +65,7 @@ export function Home() {
         <form role="search" onSubmit={(event) => { event.preventDefault(); (document.activeElement as HTMLElement)?.blur(); }}>
           <label htmlFor="q">I want to</label>
           <input
-            id="q" type="search" autoFocus autoComplete="off" enterKeyHint="search" maxLength={200}
+            id="q" ref={searchRef} type="search" autoFocus autoComplete="off" enterKeyHint="search" maxLength={200}
             placeholder="split bills with friends" value={question} onChange={(event) => ask(event.target.value)}
           />
         </form>

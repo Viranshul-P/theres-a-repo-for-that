@@ -44,5 +44,15 @@
   ["delete", "remove", "clean"],
   ["background", "wallpaper"],
   ["website", "web", "site"],
-  ["sync", "synchronize", "synchronise"]
+  ["sync", "synchronize", "synchronise"],
+  ["backup", "safety copy"],
+  ["encryption", "scramble files"],
+  ["clipboard", "copy paste history"],
+  ["recipe", "cooking instructions"],
+  ["pdf", "portable document format"],
+  ["email", "electronic mail"],
+  ["font", "typeface"],
+  ["spreadsheet", "worksheet"],
+  ["animation", "cartoon maker"],
+  ["dictionary", "word definitions"]
 ]
