@@ -1,3 +1,4 @@
+import { Badge } from '../Badge';
 import { RunHelp } from '../RunHelp';
 import { editFile, page, searchFor } from '../links';
 import { similarTools } from '../similar';
@@ -57,6 +58,8 @@ export function ToolPage({ id }: { id: string }) {
           </ul>
         </>
       )}
+
+      {tool.repo && <Badge id={id} />}
     </article>
   );
 }
