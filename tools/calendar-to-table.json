@@ -1,0 +1,20 @@
+{
+  "name": "Turn a calendar file into a table",
+  "about": "Opens the .ics file that a calendar app exports, shows its events as a table, and saves them for a spreadsheet.",
+  "group": "Documents and reading",
+  "solves": [
+    "open an ics file",
+    "turn a calendar into a spreadsheet",
+    "convert ics to csv",
+    "see all my calendar events in a list"
+  ],
+  "runsOn": [
+    "web browser"
+  ],
+  "steps": [
+    "Export your calendar as an .ics file from your calendar app.",
+    "Open the file here and check the table.",
+    "Choose Save as a CSV file, then open that file in your spreadsheet app."
+  ],
+  "watchOut": "A repeating event is one row with its rule, not one row for every date. The Time zone column says which zone the times are in."
+}
