@@ -11,5 +11,6 @@
     "Open LibreOffice Writer and type your letter.",
     "To send it, choose File, then Export As, then Export as PDF."
   ],
-  "watchOut": "Writer saves in its own .odt format. If someone needs a Word file, use File, then Save As, and pick a Word format."
+  "watchOut": "Writer saves in its own .odt format. If someone needs a Word file, use File, then Save As, and pick a Word format.",
+  "triedBy": [{ "who": "raunaksahahere", "on": "Zorin OS", "when": "2027-01" }]
 }
