@@ -1,3 +1,4 @@
+import { Language, LANGUAGES, splitLanguage, useText } from './language';
 import { GITHUB, page } from './links';
 import { AddTool } from './pages/AddTool';
 import { Browse } from './pages/Browse';
@@ -9,7 +10,7 @@ import { written } from './tools';
 
 /** Picks the page for an address. Every page that exists is listed in prerender.tsx too. */
 function Page({ path }: { path: string }) {
-  const [first = '', id = ''] = path.slice(page().length).split('/');
+  const [first = '', id = ''] = path.split('/');
   if (!first) return <Home />;
   if (first === 'tool' && written.has(id)) return <ToolPage id={id} />;
   if (first === 'browse') return <Browse />;
@@ -18,24 +19,37 @@ function Page({ path }: { path: string }) {
   return <NotFound />;
 }
 
-export function App({ path }: { path: string }) {
+function Site({ path }: { path: string }) {
+  const { lang, t, link } = useText();
   return (
     <>
-      <a className="skip" href="#main">Skip to the page</a>
+      <a className="skip" href="#main">{t('skip')}</a>
       <header className="top">
-        <a className="brand" href={page()}>There's a Repo for That</a>
-        <nav aria-label="Site">
-          <a href={page('browse/')}>Browse</a>
-          <a href={page('requests/')}>Wanted</a>
-          <a href={page('add/')}>Add a tool</a>
+        <a className="brand" href={link()}>There's a Repo for That</a>
+        <nav aria-label={t('nav.label')}>
+          <a href={link('browse/')}>{t('nav.browse')}</a>
+          <a href={link('requests/')}>{t('nav.wanted')}</a>
+          <a href={link('add/')}>{t('nav.add')}</a>
           <a href={GITHUB}>GitHub</a>
+          {Object.keys(LANGUAGES).filter((other) => other !== lang).map((other) => (
+            <a key={other} href={page(path, other)} lang={other} hrefLang={other}>{LANGUAGES[other].name || other}</a>
+          ))}
         </nav>
       </header>
       <main id="main"><Page path={path} /></main>
       <footer className="foot">
-        <p>Free and open source, made by volunteers. Your searches stay in your browser.</p>
-        <p><a href={GITHUB}>Star it or help out on GitHub</a></p>
+        <p>{t('footer.about')}</p>
+        <p><a href={GITHUB}>{t('footer.help')}</a></p>
       </footer>
     </>
+  );
+}
+
+export function App({ path }: { path: string }) {
+  const [lang, rest] = splitLanguage(path.slice(page().length));
+  return (
+    <Language value={lang}>
+      <Site path={rest} />
+    </Language>
   );
 }

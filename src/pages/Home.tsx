@@ -1,6 +1,7 @@
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { ToolRow } from '../ToolRow';
-import { askFor, page, searchFor } from '../links';
+import { useText } from '../language';
+import { askFor } from '../links';
 import { DEVICES, runsFor, type Device } from '../tools';
 import { useFinder } from '../useFinder';
 
@@ -17,6 +18,7 @@ const EXAMPLES = [
 const SHOWN = 10;
 
 export function Home() {
+  const { lang, t, rich, link, search, inEnglish } = useText();
   const [question, setQuestion] = useState('');
   const [device, setDevice] = useState<Device | ''>('');
   const [limit, setLimit] = useState(SHOWN);
@@ -47,7 +49,7 @@ export function Home() {
     setQuestion(text);
     setDevice(on);
     setLimit(SHOWN);
-    history.replaceState(null, '', text.trim() ? searchFor(text, on) : location.pathname);
+    history.replaceState(null, '', text.trim() ? search(text, on) : location.pathname);
   }
 
   const asked = useDeferredValue(question).trim();
@@ -63,60 +65,61 @@ export function Home() {
     <>
       <section className="ask">
         <form role="search" onSubmit={(event) => { event.preventDefault(); (document.activeElement as HTMLElement)?.blur(); }}>
-          <label htmlFor="q">I want to</label>
+          <label htmlFor="q">{t('search.label')}</label>
           <input
             id="q" ref={searchRef} type="search" autoFocus autoComplete="off" enterKeyHint="search" maxLength={200}
             placeholder="split bills with friends" value={question} onChange={(event) => ask(event.target.value)}
           />
         </form>
         <p className="answer" role="status">
-          {!asked ? 'Say it in your own words. We find a free, open-source tool that does it.'
-            : waiting ? 'Looking…'
-            : good.length ? 'There’s a repo for that.'
-            : 'There’s no repo for that. Yet.'}
+          {!asked ? t('search.hint')
+            : waiting ? t('search.loading')
+            : good.length ? t('search.found')
+            : t('search.none')}
         </p>
+        {inEnglish && <p className="quiet">{t('search.englishOnly')}</p>}
       </section>
 
       {!asked ? (
         <section className="wide">
-          <h2>People often want to</h2>
-          <ul className="examples">
+          <h2>{t('search.examples')}</h2>
+          <ul className="examples" lang={inEnglish}>
             {EXAMPLES.map((text) => (
               <li key={text}>
-                <a href={searchFor(text)} onClick={(event) => { event.preventDefault(); ask(text); }}>{text}</a>
+                <a href={search(text)} onClick={(event) => { event.preventDefault(); ask(text); }}>{text}</a>
               </li>
             ))}
           </ul>
-          <p><a href={page('browse/')}>Browse tools by topic</a></p>
-          {state === 'ready' && <p className="quiet">Searching {count.toLocaleString('en')} tools.</p>}
+          <p><a href={link('browse/')}>{t('search.browse')}</a></p>
+          {state === 'ready' && <p className="quiet">{t('search.count', { count: count.toLocaleString(lang) })}</p>}
         </section>
       ) : !waiting && (
         <section className="wide">
           <p>
             <label>
-              Show tools for{' '}
-              <select value={device} onChange={(event) => ask(question, event.target.value as Device | '')}>
-                <option value="">any device</option>
-                {DEVICES.map((name) => <option key={name}>{name}</option>)}
-              </select>
+              {rich('search.device', { select: (
+                <select value={device} onChange={(event) => ask(question, event.target.value as Device | '')}>
+                  <option value="">{t('search.anyDevice')}</option>
+                  {DEVICES.map((name) => <option key={name}>{name}</option>)}
+                </select>
+              ) })}
             </label>
           </p>
           {!good.length && (
             <p className="lead">
-              {found.length ? 'These come closest. If none of them helps, ask for one and someone may build it.'
-                : 'Try fewer or different words, or ask for it and someone may build it.'}
+              {found.length ? t('search.closest') : t('search.nothing')}
             </p>
           )}
           <ol className="results">{shown.map(({ tool }) => <ToolRow key={tool.key} tool={tool} />)}</ol>
-          {good.length > shown.length && <button onClick={() => setLimit(limit + SHOWN)}>Show more</button>}
+          {good.length > shown.length && <button onClick={() => setLimit(limit + SHOWN)}>{t('search.more')}</button>}
           <p className="missing">
-            Not what you need? <a href={askFor(asked)}>Ask for this tool</a>
+            {rich('search.missing', { ask: <a href={askFor(asked)}>{t('search.ask')}</a> })}
           </p>
         </section>
       )}
       {state === 'failed' && (
         <p className="wide quiet" role="alert">
-          The big list from GitHub did not load, so you only see a few tools. Check your connection and reload the page.
+          {t('search.failed')}
         </p>
       )}
     </>

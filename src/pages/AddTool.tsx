@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useText } from '../language';
 import { addFile } from '../links';
 import { GROUPS, PLACES, written, type Group, type Place } from '../tools';
 
@@ -9,6 +10,7 @@ export const makeId = (name: string) =>
   name.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 export function AddTool() {
+  const { t, inEnglish } = useText();
   const [link, setLink] = useState('');
   const [name, setName] = useState('');
   const [about, setAbout] = useState('');
@@ -28,54 +30,55 @@ export function AddTool() {
   const id = makeId(name);
   const known = [...written].find(([key, tool]) => key === id || tool.repo?.toLowerCase() === repo.toLowerCase() && repo);
   const problem =
-    link && !repo ? 'The link must look like https://github.com/owner/name.'
-    : known ? `${known[1].name} is already listed.`
-    : name && !id ? 'The name needs at least one letter from A to Z or a number.'
+    link && !repo ? t('add.badLink')
+    : known ? t('add.listed', { name: known[1].name })
+    : name && !id ? t('add.badName')
     : '';
   const tool = { name: name.trim(), repo, about: about.trim(), group, solves: lines(solves), runsOn, steps: lines(steps) };
   const ready = !problem && repo && id && tool.about && group && tool.solves.length && runsOn.length && tool.steps.length;
 
   return (
     <article className="wide">
-      <h1>Add a tool</h1>
-      <p className="lead">Made something useful, or know a free tool more people should find? Tell us what it is good for. You do not need to write code.</p>
+      <h1>{t('add.title')}</h1>
+      <p className="lead">{t('add.lead')}</p>
+      {inEnglish && <p>{t('add.english')}</p>}
       <form className="fields" onSubmit={(event) => {
         event.preventDefault();
         if (ready) location.href = addFile(id, JSON.stringify(tool, null, 2) + '\n');
       }}>
-        <label>Link on GitHub<input required value={link} onChange={(e) => setLink(e.target.value)} placeholder="https://github.com/owner/name" /></label>
-        <label>Name<input required maxLength={60} value={name} onChange={(e) => setName(e.target.value)} /></label>
+        <label>{t('add.link')}<input required value={link} onChange={(e) => setLink(e.target.value)} placeholder="https://github.com/owner/name" /></label>
+        <label>{t('add.name')}<input required maxLength={60} value={name} onChange={(e) => setName(e.target.value)} /></label>
         {problem && <p className="watch" role="alert">{problem}</p>}
-        <label>What it does, in one or two sentences<textarea required maxLength={200} rows={2} value={about} onChange={(e) => setAbout(e.target.value)} /></label>
+        <label>{t('add.what')}<textarea required maxLength={200} rows={2} value={about} onChange={(e) => setAbout(e.target.value)} /></label>
         <label>
-          What would someone type to find it?
-          <small>One per line, in plain words. For example: split bills with friends</small>
+          {t('add.solves')}
+          <small>{t('add.solvesHint')}</small>
           <textarea required rows={4} value={solves} onChange={(e) => setSolves(e.target.value)} />
         </label>
         <label>
-          Topic
+          {t('add.topic')}
           <select required value={group} onChange={(e) => setGroup(e.target.value as Group)}>
-            <option value="" disabled>Choose one</option>
-            {GROUPS.map((name) => <option key={name}>{name}</option>)}
+            <option value="" disabled>{t('add.choose')}</option>
+            {GROUPS.map((name) => <option key={name} value={name}>{t(`group.${name}`)}</option>)}
           </select>
         </label>
         <fieldset>
-          <legend>Where does it run?</legend>
+          <legend>{t('add.where')}</legend>
           {PLACES.map((place) => (
             <label key={place}>
               <input type="checkbox" checked={runsOn.includes(place)}
                 onChange={(e) => setRunsOn(PLACES.filter((p) => (p === place ? e.target.checked : runsOn.includes(p))))} />
-              {place}
+              {t(`place.${place}`)}
             </label>
           ))}
         </fieldset>
         <label>
-          How do you start using it?
-          <small>One step per line. Three steps are usually enough.</small>
+          {t('add.steps')}
+          <small>{t('add.stepsHint')}</small>
           <textarea required rows={4} value={steps} onChange={(e) => setSteps(e.target.value)} />
         </label>
-        <button disabled={!ready}>Continue on GitHub</button>
-        <p className="quiet">GitHub opens with your text filled in. Sign in there, choose “Propose new file”, then “Create pull request”.</p>
+        <button disabled={!ready}>{t('add.continue')}</button>
+        <p className="quiet">{t('add.after')}</p>
       </form>
     </article>
   );

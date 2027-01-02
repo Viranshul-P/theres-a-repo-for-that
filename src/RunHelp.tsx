@@ -1,15 +1,14 @@
+import { useText } from './language';
 import type { Place } from './tools';
 
-const help = {
-  'command line': 'Open the Terminal app on your computer and type commands to use this tool.',
-  'your own server': 'You set up and look after the tool on a computer you own or rent. Keep that computer running while people use the tool.',
-};
+const NEED_HELP = ['command line', 'your own server'] as const;
 
 export function RunHelp({ places }: { places: Place[] }) {
-  return (Object.keys(help) as (keyof typeof help)[]).map((place) => places.includes(place) && (
+  const { t } = useText();
+  return NEED_HELP.map((place) => places.includes(place) && (
     <details key={place}>
-      <summary>What does “{place}” mean?</summary>
-      <p>{help[place]}</p>
+      <summary>{t('help.question', { place: t(`place.${place}`) })}</summary>
+      <p>{t(`help.${place}`)}</p>
     </details>
   ));
 }

@@ -41,6 +41,8 @@ Each tool is one small file in [`tools`](tools). You can also copy one and chang
 - The tool must be free, open source and still looked after. Nothing for piracy, cheating or spying.
 - Your own project is welcome. Just say that it is yours.
 
+**Translate the site.** Copy [`languages/en.json`](languages/en.json), name the copy with your language's code (`ta.json` for Tamil) and translate the text on the right of each line. Start with `name`, the language's own name. Keep words in `{braces}` as they are. Anything you leave out shows in English. For a language written right to left, add `"dir": "rtl"`.
+
 ## With code
 
 Fork the repository, then:
