@@ -16,8 +16,16 @@
     "web browser"
   ],
   "steps": [
-    "Install the desktop app or open the website.",
-    "Pick a template or a blank page.",
-    "Drag shapes in and connect them."
+    "Open drawio.com and click Start Diagramming or Open draw.io. The desktop app opens directly to a blank diagram.",
+    "The editor opens with a blank diagram ready to use. To add another page, click the + button at the bottom left.",
+    "Drag shapes onto the canvas and connect them.",
+    "To save locally, choose File > Save As > Device. To export an image, choose File > Export As > PNG and download it."
+  ],
+  "triedBy": [
+    {
+      "who": "Aryan689t",
+      "on": "Windows 11",
+      "when": "2027-01"
+    }
   ]
 }

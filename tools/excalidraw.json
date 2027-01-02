@@ -13,8 +13,16 @@
     "web browser"
   ],
   "steps": [
-    "Open excalidraw.com.",
-    "Draw.",
-    "Export a picture, or share a link to draw together."
+    "Open excalidraw.com in your browser.",
+    "Use the drawing tools to create a sketch or diagram.",
+    "To save your drawing, use the export options to download it to your device.",
+    "To share your drawing, click Share in the top-right corner and choose the option to export a shareable link."
+  ],
+  "triedBy": [
+    {
+      "who": "Aryan689t",
+      "on": "Windows 11",
+      "when": "2027-01"
+    }
   ]
 }
