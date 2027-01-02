@@ -1,0 +1,27 @@
+{
+  "name": "Simple Photo Collage",
+  "repo": "ongxeno/web-collage",
+  "site": "https://ongxeno.github.io/web-collage/",
+  "about": "Combines multiple photos into one collage right in your browser without uploading them.",
+  "group": "Photos and drawing",
+  "solves": [
+    "make a photo collage in my browser",
+    "combine holiday pictures into one image",
+    "put multiple photos side by side for free"
+  ],
+  "runsOn": [
+    "web browser"
+  ],
+  "steps": [
+    "Open ongxeno.github.io/web-collage in your browser.",
+    "Add your photos, drag to reorder them, and adjust the layout.",
+    "Download the finished collage as a PNG image."
+  ],
+  "triedBy": [
+    {
+      "who": "Jivan-Patel",
+      "on": "Windows 11",
+      "when": "2027-01"
+    }
+  ]
+}

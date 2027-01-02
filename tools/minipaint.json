@@ -1,0 +1,27 @@
+{
+  "name": "miniPaint",
+  "repo": "viliusle/miniPaint",
+  "site": "https://viliusle.github.io/miniPaint/",
+  "about": "Edits photos and images right in your browser with layers, cropping, filters, and background removal.",
+  "group": "Photos and drawing",
+  "solves": [
+    "edit a photo in my browser",
+    "crop and resize a picture online for free",
+    "add text or filters to a photo without installing anything"
+  ],
+  "runsOn": [
+    "web browser"
+  ],
+  "steps": [
+    "Open viliusle.github.io/miniPaint in your browser.",
+    "Open a photo from your device and crop, adjust, or add layers.",
+    "Save the edited image back to your computer."
+  ],
+  "triedBy": [
+    {
+      "who": "Jivan-Patel",
+      "on": "Windows 11",
+      "when": "2027-01"
+    }
+  ]
+}
