@@ -74,8 +74,23 @@ export function makeFinder(tools: Tool[], meaning?: Meaning): Finder {
   const byKey = new Map(tools.map((tool) => [tool.key, tool]));
   const solved = new Map(tools.flatMap((tool) => (tool.solves ? [[tool.key, tool.solves.map((line) => new Set(keyWords(line)))]] : [])));
 
+  // A longer word that no tool has is probably a typing mistake: read it as the closest word that tools do have.
+  const correct = (word: string) => {
+    const find = (term: string, fuzzy: number | false = false) => index.search(term, { fuzzy, processTerm: (t) => t });
+    if (word.length < 5 || meanings.has(word) || find(word).length) return word;
+    const uses = new Map<string, number>();
+    for (const hit of find(word, 1)) for (const term of hit.terms) uses.set(term, (uses.get(term) ?? 0) + 1);
+    // Two swapped letters count as two mistakes to `fuzzy`, so try to swap them back.
+    for (let i = 1; i < word.length; i++) {
+      const swapped = word.slice(0, i - 1) + word[i] + word[i - 1] + word.slice(i + 1);
+      const count = find(swapped).length;
+      if (count) uses.set(swapped, count);
+    }
+    return [...uses].sort((a, b) => b[1] - a[1])[0]?.[0] ?? word;
+  };
+
   return (question, limit = 20) => {
-    const asked = keyWords(question);
+    const asked = [...new Set(keyWords(question).map(correct))];
     if (!asked.length) return [];
     // Each word is searched on its own, so a tool that covers more of the question can win over one that repeats a word.
     const totals = new Map<string, { score: number; covered: number }>();
