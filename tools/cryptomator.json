@@ -20,5 +20,12 @@
     "Unlock it with your password.",
     "Put files in the drive that appears."
   ],
-  "watchOut": "Nobody can recover your password. Save the recovery key."
+  "watchOut": "Nobody can recover your password. Save the recovery key.",
+  "triedBy": [
+    {
+      "who": "tharunreddy08",
+      "on": "Windows 11",
+      "when": "2027-01"
+    }
+  ]
 }

@@ -19,5 +19,12 @@
     "Add your accounts.",
     "Install the browser extension to fill in passwords."
   ],
+  "triedBy": [
+    {
+      "who": "tharunreddy08",
+      "on": "Windows 11",
+      "when": "2027-01"
+    }
+  ],
   "watchOut": "Nobody can recover your main password. Back up the database file."
 }

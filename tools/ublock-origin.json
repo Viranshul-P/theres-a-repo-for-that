@@ -14,5 +14,12 @@
     "Install it from your browser's add-on page.",
     "Reload the page."
   ],
+  "triedBy": [
+    {
+      "who": "tharunreddy08",
+      "on": "Firefox on Windows 11",
+      "when": "2027-01"
+    }
+  ],
   "watchOut": "Chrome no longer supports it. Use it in Firefox, or use uBlock Origin Lite in Chrome."
 }
