@@ -1,0 +1,21 @@
+{
+  "name": "Video Compress",
+  "repo": "addyosmani/video-compress",
+  "site": "https://compress.addy.ie",
+  "about": "Makes video files smaller right in your browser without uploading them anywhere.",
+  "group": "Video and sound",
+  "solves": [
+    "make a video file smaller in my browser",
+    "compress a video without uploading it",
+    "shrink a video to send by email or chat"
+  ],
+  "runsOn": [
+    "web browser"
+  ],
+  "steps": [
+    "Open compress.addy.ie in your browser.",
+    "Choose a video file from your device and pick a target size or quality.",
+    "Compare the preview and download the smaller video."
+  ],
+  "watchOut": "Everything runs on your device, so very long videos can take a little while."
+}
