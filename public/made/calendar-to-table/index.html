@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- Keep this line exactly as it is. It stops the tool from sending anything over the internet. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src blob: data:; media-src blob: data:; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Turn a calendar file into a table</title>
+<style>
+  body { font: 1rem/1.5 system-ui, sans-serif; color: #16213a; margin: 1.25rem; }
+  label { font-weight: 700; }
+  button { font: inherit; font-weight: 700; color: #fff; background: #16213a; border: 0; border-radius: .5rem; padding: .6rem 1rem; cursor: pointer; }
+  button:disabled { background: #55607a; }
+  .scroll { overflow-x: auto; margin-top: 1rem; border: 2px solid #55607a; border-radius: .5rem; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { text-align: left; vertical-align: top; padding: .5rem .6rem; border-bottom: 1px solid #c5cad6; white-space: pre-line; }
+  th { background: #eef0f5; white-space: nowrap; }
+  td { min-width: 6.5rem; max-width: 22rem; overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<p><label for="files">Open one or more calendar files (.ics)</label><br><input id="files" type="file" multiple accept=".ics,.ical,.ifb,text/calendar"></p>
+<p id="status" role="status">No events yet</p>
+<button id="save" disabled>Save as a CSV file</button>
+<div class="scroll" id="scroll" role="region" aria-label="Events" tabindex="0" hidden>
+  <table><thead><tr id="head"></tr></thead><tbody id="rows"></tbody></table>
+</div>
+
+<script>
+  const get = (id) => document.getElementById(id);
+  const COLUMNS = ['Title', 'Start', 'End', 'All day', 'Time zone', 'Repeats', 'Place', 'Notes', 'Status'];
+  const HERE = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const DAYS = { MO: 'Monday', TU: 'Tuesday', WE: 'Wednesday', TH: 'Thursday', FR: 'Friday', SA: 'Saturday', SU: 'Sunday' };
+  const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  let events = [];
+
+  // Long lines are cut into pieces that start with a space. Join them before decoding, because a cut can fall inside a letter.
+  function readLines(bytes) {
+    const joined = [];
+    for (let i = 0; i < bytes.length; i++) {
+      const end = bytes[i] === 13 && bytes[i + 1] === 10 ? i + 1 : i;
+      if ((bytes[end] === 10 || bytes[end] === 13) && (bytes[end + 1] === 32 || bytes[end + 1] === 9)) i = end + 1;
+      else joined.push(bytes[i]);
+    }
+    return new TextDecoder().decode(new Uint8Array(joined)).split(/\r\n|\n|\r/);
+  }
+
+  // 'DTSTART;TZID="Asia/Kolkata":20270105T090000' becomes a name, its settings and a value. Quoted settings may contain : and ;
+  function readLine(line) {
+    const match = line.match(/^([\w-]+)((?:;[\w-]+=(?:"[^"]*"|[^";:,]*)(?:,(?:"[^"]*"|[^";:,]*))*)*):(.*)$/);
+    if (!match) return null;
+    const settings = {};
+    for (const [, key, value] of match[2].matchAll(/;([\w-]+)=((?:"[^"]*"|[^;"])*)/g)) settings[key.toUpperCase()] = value.replaceAll('"', '');
+    return { name: match[1].toUpperCase(), settings, value: match[3] };
+  }
+
+  const plain = (text) => text.replace(/\\([nN\\;,])/g, (_, c) => (c === 'n' || c === 'N' ? '\n' : c)).trim();
+  const write = (date, day) => date.toISOString().slice(0, day ? 10 : 16).replace('T', ' ');
+
+  // The clock time in a zone, kept in a Date as if it were UTC. Zones the browser does not know use the zone of this device.
+  const clocks = new Map();
+  function clockIn(date, zone) {
+    if (!clocks.has(zone)) {
+      const make = (timeZone) => ({ zone: timeZone, format: new Intl.DateTimeFormat('sv-SE', { dateStyle: 'short', timeStyle: 'medium', timeZone }) });
+      try { clocks.set(zone, make(zone)); } catch { clocks.set(zone, make(HERE)); }
+    }
+    const found = clocks.get(zone);
+    return { clock: new Date(found.format.format(date).replace(' ', 'T') + 'Z'), day: false, zone: found.zone };
+  }
+
+  // Times keep the zone they were written in. Times in UTC are changed to `zone`, or to the zone of this device.
+  function readDate(value, settings = {}, zone = HERE) {
+    const match = value.match(/^(\d{4})(\d\d)(\d\d)(?:T(\d\d)(\d\d)(\d\d)(Z?))?$/);
+    if (!match) return null;
+    const [, year, month, date, hour, minute, second, utc] = match;
+    const clock = new Date(`${year}-${month}-${date}T${hour ?? '00'}:${minute ?? '00'}:${second === '60' ? '59' : second ?? '00'}Z`);
+    if (Number.isNaN(clock.getTime()) || clock.getUTCDate() !== +date) return null;
+    if (!hour) return { clock, day: true, zone: '' };
+    return utc ? clockIn(clock, zone) : { clock, day: false, zone: settings.TZID ?? '' };
+  }
+
+  const list = (words) => (words.length < 2 ? words.join('') : words.slice(0, -1).join(', ') + ' and ' + words.at(-1));
+  const nth = (n) => (n === -1 ? 'last' : n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] ?? 'th'));
+
+  // Says a repeat rule in words. A rule with parts we cannot say exactly is shown as it stands in the file.
+  function sayRule(rule, start) {
+    const parts = Object.fromEntries(rule.toUpperCase().split(';').filter(Boolean).map((part) => part.split('=')));
+    const { FREQ, INTERVAL = '1', BYDAY, BYMONTHDAY, BYMONTH, COUNT, UNTIL, WKST, ...rest } = parts;
+    const unit = { DAILY: 'day', WEEKLY: 'week', MONTHLY: 'month', YEARLY: 'year' }[FREQ];
+    const days = BYDAY?.split(',').map((day) => day.match(/^(-1|[1-5])?(MO|TU|WE|TH|FR|SA|SU)$/));
+    const dates = BYMONTHDAY?.split(',').map(Number);
+    const months = BYMONTH?.split(',').map((month) => MONTHS[month - 1]);
+    const until = UNTIL && readDate(UNTIL, {}, start?.zone || HERE);
+    const clear = unit && Object.keys(rest).length === 0 && /^[1-9]\d*$/.test(INTERVAL)
+      && (!days || (days.every(Boolean) && !dates && (FREQ === 'MONTHLY' || (FREQ === 'YEARLY' && months) || days.every((day) => !day[1]))))
+      && (!dates || (FREQ !== 'WEEKLY' && dates.every((date) => date === -1 || (date > 0 && date < 32))))
+      && (!months || months.every(Boolean)) && (!UNTIL || until);
+    if (!clear) return 'Rule: ' + rule;
+    let text = INTERVAL === '1' ? `Every ${unit}` : `Every ${INTERVAL} ${unit}s`;
+    if (days) text += ' on ' + list(days.map(([, n, day]) => (n ? `the ${nth(+n)} ${DAYS[day]}` : FREQ === 'WEEKLY' ? DAYS[day] : `every ${DAYS[day]}`)));
+    if (dates) text += ' on ' + list(dates.map((date) => (date === -1 ? 'the last day' : `day ${date}`)));
+    if (months) text += ' in ' + list(months);
+    if (COUNT) text += `, ${COUNT} ${COUNT === '1' ? 'time' : 'times'}`;
+    if (until) text += `, until ${write(until.clock, true)}`;
+    return text;
+  }
+
+  function readEvent(lines) {
+    const all = (name) => lines.filter((line) => line.name === name);
+    const text = (name) => plain(all(name)[0]?.value ?? '');
+    const date = (line, zone) => line && readDate(line.value, line.settings, zone);
+    const [startLine] = all('DTSTART');
+    const [endLine] = all('DTEND');
+    const start = date(startLine);
+    let end = date(endLine, start?.zone || HERE);
+
+    // Some files give a length, such as PT1H30M, in place of an end.
+    const length = all('DURATION')[0]?.value.match(/^\+?P(?:(\d+)W)?(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?$/);
+    if (start && !endLine && length) {
+      const [, weeks = 0, days = 0, hours = 0, minutes = 0, seconds = 0] = length;
+      const ms = (((+weeks * 7 + +days) * 24 + +hours) * 60 + +minutes) * 60000 + +seconds * 1000;
+      end = { ...start, clock: new Date(start.clock.getTime() + ms) };
+    }
+    // The end of an all-day event is the day after it. People expect to see its last day.
+    if (start?.day) {
+      const last = end ? end.clock.getTime() - 86400000 : 0;
+      end = { ...start, clock: new Date(Math.max(start.clock.getTime(), last)) };
+    }
+
+    const dates = (name) => all(name).flatMap((line) => line.value.split(',').map((value) => {
+      const found = readDate(value.split('/')[0], line.settings, start?.zone || HERE);
+      return found ? write(found.clock, found.day) : value;
+    }));
+    const repeats = all('RRULE').map((line) => sayRule(line.value, start));
+    if (all('RDATE').length) repeats.push('Also on ' + dates('RDATE').join(', '));
+    if (all('EXRULE').length) repeats.push(...all('EXRULE').map((line) => 'Not on this rule: ' + line.value));
+    if (all('EXDATE').length) repeats.push('Not on ' + dates('EXDATE').join(', '));
+    if (all('RECURRENCE-ID').length) repeats.push('Replaces the one on ' + dates('RECURRENCE-ID').join(', '));
+
+    const zones = [start, end].map((point) => point?.zone).filter(Boolean);
+    const status = text('STATUS').toLowerCase();
+    return {
+      unclear: !start || Boolean(endLine && !end),
+      cells: [
+        text('SUMMARY') || '(no title)',
+        start ? write(start.clock, start.day) : startLine?.value ?? '',
+        end ? write(end.clock, end.day) : endLine?.value ?? '',
+        start?.day ? 'Yes' : 'No',
+        [...new Set(zones)].join(' to '),
+        repeats.join('\n'),
+        text('LOCATION'),
+        text('DESCRIPTION'),
+        status && status !== 'confirmed' ? status[0].toUpperCase() + status.slice(1) : '',
+      ],
+    };
+  }
+
+  // Finds the events. Parts inside an event, such as its alarms, have their own text and are skipped.
+  function readCalendar(bytes) {
+    const found = [];
+    const open = [];
+    let lines = [];
+    let isCalendar = false;
+    for (const raw of readLines(bytes)) {
+      const line = readLine(raw);
+      if (!line) continue;
+      const part = line.value.trim().toUpperCase();
+      if (line.name === 'BEGIN') {
+        open.push(part);
+        if (part === 'VCALENDAR') isCalendar = true;
+        if (part === 'VEVENT') lines = [];
+      } else if (line.name === 'END') {
+        if (part === 'VEVENT' && open.at(-1) === 'VEVENT') found.push(readEvent(lines));
+        open.pop();
+      } else if (open.at(-1) === 'VEVENT') lines.push(line);
+    }
+    return { isCalendar, cut: open.length > 0, events: found };
+  }
+
+  // A cell that starts like a formula gets a ' in front, so that a spreadsheet does not run text from a stranger's invitation.
+  function toCsv(rows) {
+    const cell = (text) => `"${(/^[=+\-@\t\r]/.test(text) ? "'" + text : text).replaceAll('"', '""')}"`;
+    return '\ufeff' + [COLUMNS, ...rows].map((row) => row.map(cell).join(',')).join('\r\n') + '\r\n';
+  }
+
+  function show(problems) {
+    get('rows').replaceChildren(...events.map(({ cells }) => {
+      const row = document.createElement('tr');
+      row.append(...cells.map((text) => Object.assign(document.createElement('td'), { textContent: text })));
+      return row;
+    }));
+    const unclear = events.filter((event) => event.unclear).length;
+    const count = events.length === 0 ? 'No events found.' : events.length === 1 ? '1 event.' : events.length + ' events.';
+    if (unclear) problems.push(`${unclear} ${unclear === 1 ? 'event has a date' : 'events have a date'} we could not read. It is shown as it stands in the file.`);
+    get('status').textContent = [count, ...problems].join(' ');
+    get('scroll').hidden = get('save').disabled = !events.length;
+  }
+
+  get('head').append(...COLUMNS.map((name) => Object.assign(document.createElement('th'), { textContent: name, scope: 'col' })));
+  get('files').addEventListener('change', async (event) => {
+    const problems = [];
+    events = [];
+    for (const file of event.target.files) {
+      try {
+        const calendar = readCalendar(new Uint8Array(await file.arrayBuffer()));
+        if (!calendar.isCalendar) problems.push(`${file.name} is not a calendar file.`);
+        else if (calendar.cut) problems.push(`${file.name} stops too early, so events may be missing.`);
+        events.push(...calendar.events);
+      } catch {
+        problems.push(`${file.name} could not be opened.`);
+      }
+    }
+    events.sort((a, b) => (a.cells[1] < b.cells[1] ? -1 : a.cells[1] > b.cells[1] ? 1 : 0));
+    show(problems);
+  });
+  get('save').addEventListener('click', () => {
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(new Blob([toCsv(events.map((event) => event.cells))], { type: 'text/csv' }));
+    link.download = 'calendar.csv';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+  });
+</script>
+</body>
+</html>
