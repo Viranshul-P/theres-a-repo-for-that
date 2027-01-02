@@ -36,5 +36,5 @@ it('finds the answers to real questions', () => {
       if (!place || place > 10) console.log(`${place || 'missing'}  ${ask}\n     wanted ${answers.join(' or ')}, got ${first}`);
     }
   }
-  expect(share(results, 10)).toBeGreaterThan(0.4); // Raise this when search gets better.
+  expect(share(results, 10)).toBeGreaterThan(0.6); // Raise this when search gets better.
 });
