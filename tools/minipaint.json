@@ -16,5 +16,12 @@
     "Open viliusle.github.io/miniPaint in your browser.",
     "Open a photo from your device and crop, adjust, or add layers.",
     "Save the edited image back to your computer."
+  ],
+  "triedBy": [
+    {
+      "who": "Jivan-Patel",
+      "on": "Windows 11",
+      "when": "2027-01"
+    }
   ]
 }

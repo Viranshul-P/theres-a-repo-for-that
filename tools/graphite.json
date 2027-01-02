@@ -2,19 +2,26 @@
   "name": "Graphite",
   "repo": "GraphiteEditor/Graphite",
   "site": "https://graphite.art/",
-  "about": "Draws vector artwork and edits photos non-destructively right in your web browser.",
+  "about": "Draws vector graphics and illustrations with layers and node-based effects right in your web browser.",
   "group": "Photos and drawing",
   "solves": [
-    "draw vector art and edit images in my browser",
-    "edit graphics with layers online for free",
-    "design illustrations without installing software"
+    "draw vector graphics in my browser",
+    "create vector illustrations with layers for free",
+    "design logos and icons without installing software"
   ],
   "runsOn": [
     "web browser"
   ],
   "steps": [
     "Open graphite.art in your browser and launch the editor.",
-    "Create a new canvas or drop in an image to edit.",
+    "Create a new canvas and draw vector shapes or layers.",
     "Export your finished artwork as PNG, JPG, or SVG."
+  ],
+  "triedBy": [
+    {
+      "who": "Jivan-Patel",
+      "on": "Windows 11",
+      "when": "2027-01"
+    }
   ]
 }
