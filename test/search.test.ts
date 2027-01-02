@@ -41,3 +41,19 @@ it('says so when nothing fits', () => {
   expect(small('chess lessons for goldfish')[0].fits).toBe(false);
   expect(small('play chess')[0]).toMatchObject({ fits: true, tool: { key: 'b' } });
 });
+
+it.each([
+  ['a wrong letter', 'find dublicate photos', 'find duplicate photos'],
+  ['a missing letter', 'find duplcate photos', 'find duplicate photos'],
+  ['an extra letter', 'find dupplicate photos', 'find duplicate photos'],
+  ['two swapped letters', 'find dupilcate photos', 'find duplicate photos'],
+  ['a missing double letter', 'pasword manager', 'password manager'],
+])('forgives %s: "%s"', (_, typed, meant) => {
+  expect(find(typed, 5)).toEqual(find(meant, 5));
+});
+
+it('lets an exact word win over a similar one', () => {
+  const tool = (key: string, about: string): Tool => ({ key, name: key, about, runsOn: ['Windows'], stars: 1 });
+  const small = makeFinder([tool('a', 'plays chess'), tool('b', 'presses cheese'), tool('c', 'plays chest games')]);
+  expect(small('chess').map((result) => result.tool.key)).toEqual(['a']);
+});
