@@ -1,24 +1,31 @@
-{
-  "name": "Cryptomator",
-  "repo": "cryptomator/cryptomator",
-  "site": "https://cryptomator.org",
-  "about": "Encrypts files before they go to your cloud storage.",
-  "group": "Privacy and safety",
-  "solves": [
-    "lock a folder in my cloud storage",
-    "encrypt files before I put them in Google Drive"
-  ],
-  "runsOn": [
-    "Windows",
-    "Mac",
-    "Linux",
-    "Android",
-    "iPhone"
-  ],
-  "steps": [
-    "Create a vault inside your cloud folder.",
-    "Unlock it with your password.",
-    "Put files in the drive that appears."
-  ],
-  "watchOut": "Nobody can recover your password. Save the recovery key."
+﻿{
+    "name":  "Cryptomator",
+    "repo":  "cryptomator/cryptomator",
+    "site":  "https://cryptomator.org",
+    "about":  "Encrypts files before they go to your cloud storage.",
+    "group":  "Privacy and safety",
+    "solves":  [
+                   "lock a folder in my cloud storage",
+                   "encrypt files before I put them in Google Drive"
+               ],
+    "runsOn":  [
+                   "Windows",
+                   "Mac",
+                   "Linux",
+                   "Android",
+                   "iPhone"
+               ],
+    "steps":  [
+                  "Create a vault inside your cloud folder.",
+                  "Unlock it with your password.",
+                  "Put files in the drive that appears."
+              ],
+    "watchOut":  "Nobody can recover your password. Save the recovery key.",
+    "triedBy":  [
+                    {
+                        "who":  "tharunreddy08",
+                        "when":  "2027-01",
+                        "on":  "Windows 11"
+                    }
+                ]
 }

@@ -1,18 +1,25 @@
-{
-  "name": "uBlock Origin",
-  "repo": "gorhill/uBlock",
-  "about": "Blocks ads, trackers and pop-ups in your browser.",
-  "group": "Privacy and safety",
-  "solves": [
-    "block ads in my browser",
-    "stop pop-ups on websites"
-  ],
-  "runsOn": [
-    "browser extension"
-  ],
-  "steps": [
-    "Install it from your browser's add-on page.",
-    "Reload the page."
-  ],
-  "watchOut": "Chrome no longer supports it. Use it in Firefox, or use uBlock Origin Lite in Chrome."
+﻿{
+    "name":  "uBlock Origin",
+    "repo":  "gorhill/uBlock",
+    "about":  "Blocks ads, trackers and pop-ups in your browser.",
+    "group":  "Privacy and safety",
+    "solves":  [
+                   "block ads in my browser",
+                   "stop pop-ups on websites"
+               ],
+    "runsOn":  [
+                   "browser extension"
+               ],
+    "steps":  [
+                  "Install it from your browser\u0027s add-on page.",
+                  "Reload the page."
+              ],
+    "watchOut":  "Chrome no longer supports it. Use it in Firefox, or use uBlock Origin Lite in Chrome.",
+    "triedBy":  [
+                    {
+                        "who":  "tharunreddy08",
+                        "when":  "2027-01",
+                        "on":  "Windows 11"
+                    }
+                ]
 }
