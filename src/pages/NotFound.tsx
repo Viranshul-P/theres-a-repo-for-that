@@ -1,8 +1,11 @@
-import { page } from '../links';
+import { useText } from '../language';
 
-export const NotFound = () => (
-  <article className="wide">
-    <h1>This page does not exist</h1>
-    <p>The tool may have moved. <a href={page()}>Search for what you want to do</a></p>
-  </article>
-);
+export function NotFound() {
+  const { t, rich, link } = useText();
+  return (
+    <article className="wide">
+      <h1>{t('missing.heading')}</h1>
+      <p>{rich('missing.moved', { search: <a href={link()}>{t('missing.search')}</a> })}</p>
+    </article>
+  );
+}

@@ -1,0 +1,21 @@
+{
+  "name": "Record",
+  "repo": "addyosmani/recorder",
+  "site": "https://record.addy.ie",
+  "about": "Records your screen, webcam, or both directly in your browser with a built-in teleprompter.",
+  "group": "Video and sound",
+  "solves": [
+    "record my screen in the browser",
+    "record webcam and screen with a teleprompter",
+    "capture a quick screen video without installing anything"
+  ],
+  "runsOn": [
+    "web browser"
+  ],
+  "steps": [
+    "Open record.addy.ie in your browser.",
+    "Choose screen, camera, or both, and allow browser permissions.",
+    "Press record, stop when done, and download the MP4 video."
+  ],
+  "watchOut": "Needs a modern Chromium browser like Chrome or Edge for full recording support."
+}

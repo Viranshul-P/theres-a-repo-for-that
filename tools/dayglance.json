@@ -1,0 +1,34 @@
+{
+  "name": "dayGLANCE",
+  "repo": "krelltunez/dayGLANCE",
+  "site": "https://dayglance.app",
+  "about": "A daily and weekly time-blocking planner that keeps your schedule on your device without an account.",
+  "group": "Notes and studying",
+  "solves": [
+    "make a weekly study timetable",
+    "plan study sessions on a calendar",
+    "block out time to study each day"
+  ],
+  "runsOn": [
+    "web browser",
+    "Windows",
+    "Mac",
+    "Linux",
+    "Android",
+    "iPhone",
+    "your own server"
+  ],
+  "steps": [
+    "Open dayglance.app in your browser and skip the welcome tour if you like.",
+    "Switch the view button to WEEK and move to the week you want to plan.",
+    "Click the + button to add a study block, pick the date and time, and choose Add to Schedule."
+  ],
+  "watchOut": "The web app, direct downloads, and Android APK are free. The App Store and Google Play versions are paid.",
+  "triedBy": [
+    {
+      "who": "harshittDEV",
+      "on": "macOS 27 (Apple Silicon)",
+      "when": "2027-01"
+    }
+  ]
+}

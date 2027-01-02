@@ -1,0 +1,22 @@
+{
+  "name": "Invoiso",
+  "repo": "Anooppandikashala/invoiso",
+  "site": "https://invoiso.co.in",
+  "about": "Creates PDF invoices and tracks clients and items completely offline on your computer.",
+  "group": "Home, money and habits",
+  "solves": [
+    "make a PDF invoice offline",
+    "manage customers and bills for a small shop",
+    "create invoices without an account"
+  ],
+  "runsOn": [
+    "Windows",
+    "Mac",
+    "Linux"
+  ],
+  "steps": [
+    "Download and install Invoiso from GitHub Releases or invoiso.co.in.",
+    "Add your business details, customers, and products or services.",
+    "Create an invoice and save it as a PDF."
+  ]
+}

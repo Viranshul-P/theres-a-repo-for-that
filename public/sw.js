@@ -1,5 +1,8 @@
 const CACHE_NAME = 'tarft-v1';
-const APP_SHELL = ['./', './icon.svg', './badge.svg', './manifest.webmanifest'];
+const PRECACHE_URLS = /* __PRECACHE_URLS__ */ [];
+const APP_SHELL = Array.from(
+  new Set(['./', './hi/', './icon.svg', './badge.svg', './manifest.webmanifest', ...PRECACHE_URLS]),
+);
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -86,8 +89,7 @@ self.addEventListener('fetch', (event) => {
   // Network-first for HTML pages and made-here tools so updates show up on the
   // next online visit while still opening offline once visited.
   if (isNavigationOrHtml(request) || url.pathname.includes('/made/')) {
-    const fallback = isNavigationOrHtml(request) ? './' : undefined;
-    event.respondWith(networkFirst(request, fallback));
+    event.respondWith(networkFirst(request));
     return;
   }
 

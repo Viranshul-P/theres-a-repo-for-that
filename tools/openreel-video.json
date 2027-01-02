@@ -1,0 +1,21 @@
+{
+  "name": "OpenReel Video",
+  "repo": "Augani/openreel-video",
+  "site": "https://openreel-3pq.pages.dev/",
+  "about": "Edits, trims, and arranges video clips on a timeline right in your web browser.",
+  "group": "Video and sound",
+  "solves": [
+    "edit a video in my browser",
+    "trim or cut a video clip online for free",
+    "put video clips together without installing anything"
+  ],
+  "runsOn": [
+    "web browser"
+  ],
+  "steps": [
+    "Open openreel-3pq.pages.dev in your browser.",
+    "Drop in your video clips and arrange or trim them on the timeline.",
+    "Export the finished video to your device."
+  ],
+  "watchOut": "Works best in modern Chromium browsers like Chrome or Edge; large videos use your computer's memory."
+}
