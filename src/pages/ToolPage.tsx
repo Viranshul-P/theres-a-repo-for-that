@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { Badge } from '../Badge';
 import { RunHelp } from '../RunHelp';
 import { useText } from '../language';
@@ -9,6 +10,30 @@ export function ToolPage({ id }: { id: string }) {
   const { t, rich, link, search, inEnglish } = useText();
   const tool = written.get(id)!;
   const similar = similarTools(id, written);
+  const madeUrl = tool.repo ? '' : page(`made/${id}/index.html`);
+  const [savedHtml, setSavedHtml] = useState<string | null>(null);
+  const [offlineMissing, setOfflineMissing] = useState(false);
+
+  useEffect(() => {
+    if (!madeUrl) return;
+    let cancelled = false;
+    setSavedHtml(null);
+    setOfflineMissing(false);
+    fetch(madeUrl)
+      .then(async (res) => {
+        if (!res.ok) throw new Error('offline');
+        return res.text();
+      })
+      .then((html) => {
+        if (!cancelled) setSavedHtml(html);
+      })
+      .catch(() => {
+        if (!cancelled) setOfflineMissing(true);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [madeUrl]);
   return (
     <article className="wide tool">
       <h1>{tool.name}</h1>
@@ -18,10 +43,14 @@ export function ToolPage({ id }: { id: string }) {
           {tool.site && <a className="button" href={tool.site}>{t('tool.website')}</a>}
           <a className={tool.site ? undefined : 'button'} href={`https://github.com/${tool.repo}`}>{t('tool.github')}</a>
         </p>
+      ) : offlineMissing ? (
+        <p className="quiet">You are offline and this tool has not been saved yet.</p>
       ) : (
         <>
           <iframe
-            title={tool.name} src={page(`made/${id}/index.html`)}
+            title={tool.name}
+            src={savedHtml === null ? madeUrl : undefined}
+            srcDoc={savedHtml ?? undefined}
             sandbox="allow-scripts allow-downloads" allow="clipboard-write" referrerPolicy="no-referrer"
           />
           <p className="quiet">{t('tool.madeHere')}</p>
