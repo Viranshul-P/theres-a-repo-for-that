@@ -1,0 +1,19 @@
+{
+  "name": "Area-scaled Venn diagram",
+  "about": "Draws two- or three-set Venn diagrams with circle areas matched to your numbers, warns when an exact circle layout is impossible, and exports SVG or PNG.",
+  "group": "Photos and drawing",
+  "solves": [
+    "draw a Venn diagram to scale",
+    "make a proportional Venn diagram from group sizes and overlaps",
+    "export a scaled Venn diagram as SVG or PNG"
+  ],
+  "runsOn": [
+    "web browser"
+  ],
+  "steps": [
+    "Pick 2 sets or 3 sets.",
+    "Enter the labels, group sizes, and overlap sizes.",
+    "Check the accuracy table and save as SVG or PNG."
+  ],
+  "watchOut": "Some three-set overlaps cannot be represented exactly with circles; the tool tells you when a layout is approximate or impossible."
+}
