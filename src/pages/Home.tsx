@@ -70,6 +70,14 @@ export function Home() {
             id="q" ref={searchRef} type="search" autoFocus autoComplete="off" enterKeyHint="search" maxLength={200}
             placeholder="split bills with friends" value={question} onChange={(event) => ask(event.target.value)}
           />
+          {question && (
+            <button type="button" aria-label="Clear search" onClick={() => {
+              ask('');
+              searchRef.current?.focus();
+            }}>
+              ×
+            </button>
+          )}
         </form>
         <p className="answer" role="status">
           {!asked ? t('search.hint')
