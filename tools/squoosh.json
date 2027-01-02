@@ -13,8 +13,17 @@
     "web browser"
   ],
   "steps": [
-    "Open squoosh.app.",
-    "Drop in a picture.",
-    "Choose a format and quality, then download."
+    "Open squoosh.app in your browser.",
+    "Click the upload area in the middle of the screen and select a picture from your device.",
+    "Choose an output format such as WebP, MozJPEG or PNG.",
+    "Adjust the quality setting. You can also change the image width and height in the settings.",
+    "Click the download button at the bottom right to save the compressed image to your device."
+  ],
+  "triedBy": [
+    {
+      "who": "Aryan689t",
+      "on": "Windows 11",
+      "when": "2027-01"
+    }
   ]
 }
