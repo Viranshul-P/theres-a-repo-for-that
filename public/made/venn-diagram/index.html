@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- Keep this line exactly as it is. It stops the tool from sending anything over the internet. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src blob: data:; media-src blob: data:; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Area-scaled Venn diagram</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font: 1rem/1.45 system-ui, sans-serif; color: #16213a; background: #fff; margin: 0; padding: 1.25rem; }
+  main { max-width: 960px; margin: 0 auto; display: grid; gap: 1.25rem; }
+  h1 { font-size: 1.35rem; margin: 0 0 .25rem; }
+  p.lead { margin: 0; color: #475467; }
+  .layout { display: grid; grid-template-columns: minmax(250px, 320px) 1fr; gap: 1.25rem; align-items: start; }
+  @media (max-width: 720px) { .layout { grid-template-columns: 1fr; } }
+  fieldset { border: 1px solid #cbd5e1; border-radius: .6rem; padding: .9rem; margin: 0; display: grid; gap: .65rem; }
+  legend { font-weight: 700; padding: 0 .35rem; }
+  .modes { display: flex; gap: .5rem; }
+  .row { display: grid; grid-template-columns: 1fr 110px; gap: .5rem; align-items: center; }
+  .row label { font-size: .92rem; font-weight: 600; }
+  input[type="text"], input[type="number"] { font: inherit; width: 100%; padding: .42rem .55rem; border: 1.5px solid #64748b; border-radius: .45rem; color: #16213a; background: #fff; }
+  input:focus, button:focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }
+  .actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+  button { font: inherit; font-weight: 600; color: #fff; background: #16213a; border: 0; border-radius: .45rem; padding: .5rem .85rem; cursor: pointer; }
+  button.secondary { color: #16213a; background: #e2e8f0; }
+  button.secondary[aria-pressed="true"] { color: #fff; background: #1d4ed8; }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+  .card { border: 1px solid #cbd5e1; border-radius: .6rem; padding: .9rem; }
+  #status { font-size: .92rem; padding: .6rem .75rem; border-radius: .45rem; margin-bottom: .75rem; background: #ecfdf3; color: #065f46; border: 1px solid #a7f3d0; }
+  #status.warn { background: #fffbeb; color: #92400e; border-color: #fcd34d; }
+  #status.error { background: #fef2f2; color: #991b1b; border-color: #fecaca; }
+  #stage { width: 100%; height: auto; display: block; background: #fff; border-radius: .4rem; }
+  table { width: 100%; border-collapse: collapse; margin-top: .75rem; font-size: .88rem; }
+  th, td { text-align: left; padding: .35rem .45rem; border-bottom: 1px solid #e2e8f0; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Area-scaled Venn diagram</h1>
+    <p class="lead">Type group sizes and overlaps. Circle areas match your numbers, with an honest warning when exact circles are impossible.</p>
+  </header>
+
+  <div class="layout">
+    <section aria-label="Inputs" style="display:grid;gap:.85rem;">
+      <div class="modes" role="group" aria-label="Number of groups">
+        <button type="button" class="secondary" id="mode2" aria-pressed="true">2 groups</button>
+        <button type="button" class="secondary" id="mode3" aria-pressed="false">3 groups</button>
+      </div>
+
+      <fieldset>
+        <legend>Labels</legend>
+        <div class="row"><label for="labelA">Group A label</label><input id="labelA" type="text" value="A"></div>
+        <div class="row"><label for="labelB">Group B label</label><input id="labelB" type="text" value="B"></div>
+        <div class="row set3 hidden"><label for="labelC">Group C label</label><input id="labelC" type="text" value="C"></div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Total sizes &amp; overlaps</legend>
+        <div class="row"><label for="sizeA">Size of A</label><input id="sizeA" type="number" min="0" step="any" value="100"></div>
+        <div class="row"><label for="sizeB">Size of B</label><input id="sizeB" type="number" min="0" step="any" value="60"></div>
+        <div class="row set3 hidden"><label for="sizeC">Size of C</label><input id="sizeC" type="number" min="0" step="any" value="50"></div>
+        <div class="row"><label for="ovAB">A ∩ B overlap</label><input id="ovAB" type="number" min="0" step="any" value="25"></div>
+        <div class="row set3 hidden"><label for="ovAC">A ∩ C overlap</label><input id="ovAC" type="number" min="0" step="any" value="20"></div>
+        <div class="row set3 hidden"><label for="ovBC">B ∩ C overlap</label><input id="ovBC" type="number" min="0" step="any" value="15"></div>
+        <div class="row set3 hidden"><label for="ovABC">A ∩ B ∩ C overlap</label><input id="ovABC" type="number" min="0" step="any" value="8"></div>
+      </fieldset>
+
+      <div class="actions">
+        <button type="button" id="saveSvg">Save SVG</button>
+        <button type="button" id="savePng">Save PNG</button>
+        <button type="button" class="secondary" id="loadExample">Load example</button>
+      </div>
+    </section>
+
+    <section class="card" aria-label="Diagram preview">
+      <div id="status" role="status" aria-live="polite"></div>
+      <svg id="stage" viewBox="0 0 640 420" width="640" height="420" role="img" aria-labelledby="svgTitle svgDesc"></svg>
+      <table>
+        <thead>
+          <tr><th>Region</th><th class="num">Target</th><th class="num">Drawn</th><th class="num">Diff</th></tr>
+        </thead>
+        <tbody id="accuracyBody"></tbody>
+      </table>
+    </section>
+  </div>
+</main>
+
+<script>
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  const get = (id) => document.getElementById(id);
+  const COLORS = [
+    { fill: '#2563eb', stroke: '#1d4ed8' },
+    { fill: '#ea580c', stroke: '#c2410c' },
+    { fill: '#059669', stroke: '#047857' },
+  ];
+  let mode = 2;
+
+  function circleOverlap(r1, r2, d) {
+    if (r1 <= 0 || r2 <= 0) return 0;
+    if (d >= r1 + r2) return 0;
+    if (d <= Math.abs(r1 - r2)) return Math.PI * Math.min(r1, r2) ** 2;
+    const d2 = d * d, r1_2 = r1 * r1, r2_2 = r2 * r2;
+    const a1 = Math.acos(Math.max(-1, Math.min(1, (d2 + r1_2 - r2_2) / (2 * d * r1))));
+    const a2 = Math.acos(Math.max(-1, Math.min(1, (d2 + r2_2 - r1_2) / (2 * d * r2))));
+    const root = Math.max(0, (-d + r1 + r2) * (d + r1 - r2) * (d - r1 + r2) * (d + r1 + r2));
+    return r1_2 * a1 + r2_2 * a2 - 0.5 * Math.sqrt(root);
+  }
+
+  function distanceForOverlap(r1, r2, target) {
+    const maxOv = Math.PI * Math.min(r1, r2) ** 2;
+    if (target <= 0) return r1 + r2;
+    if (target >= maxOv) return Math.abs(r1 - r2);
+    let lo = Math.abs(r1 - r2);
+    let hi = r1 + r2;
+    for (let i = 0; i < 64; i++) {
+      const mid = (lo + hi) / 2;
+      if (circleOverlap(r1, r2, mid) > target) lo = mid;
+      else hi = mid;
+    }
+    return (lo + hi) / 2;
+  }
+
+  function estimateTripleOverlap(cA, cB, cC) {
+    const x0 = Math.max(cA.x - cA.r, cB.x - cB.r, cC.x - cC.r);
+    const x1 = Math.min(cA.x + cA.r, cB.x + cB.r, cC.x + cC.r);
+    const y0 = Math.max(cA.y - cA.r, cB.y - cB.r, cC.y - cC.r);
+    const y1 = Math.min(cA.y + cA.r, cB.y + cB.r, cC.y + cC.r);
+    if (x1 <= x0 || y1 <= y0) return 0;
+    const steps = 180;
+    const dx = (x1 - x0) / steps;
+    const dy = (y1 - y0) / steps;
+    let hits = 0;
+    for (let iy = 0; iy < steps; iy++) {
+      const y = y0 + (iy + 0.5) * dy;
+      for (let ix = 0; ix < steps; ix++) {
+        const x = x0 + (ix + 0.5) * dx;
+        if (
+          (x - cA.x) ** 2 + (y - cA.y) ** 2 <= cA.r ** 2 &&
+          (x - cB.x) ** 2 + (y - cB.y) ** 2 <= cB.r ** 2 &&
+          (x - cC.x) ** 2 + (y - cC.y) ** 2 <= cC.r ** 2
+        ) {
+          hits++;
+        }
+      }
+    }
+    return hits * dx * dy;
+  }
+
+  function readNum(id) {
+    const val = Number(get(id).value);
+    return Number.isFinite(val) ? val : NaN;
+  }
+
+  function fmt(v) {
+    return Number.isFinite(v) ? v.toFixed(Math.abs(v) < 10 ? 2 : 1) : '—';
+  }
+
+  function el(tag, attrs, text) {
+    const node = document.createElementNS(SVG_NS, tag);
+    for (const [k, v] of Object.entries(attrs || {})) node.setAttribute(k, String(v));
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  function setStatus(kind, msg) {
+    const box = get('status');
+    box.className = kind;
+    box.textContent = msg;
+  }
+
+  function renderTable(rows) {
+    const body = get('accuracyBody');
+    body.textContent = '';
+    for (const r of rows) {
+      const tr = document.createElement('tr');
+      const diff = r.drawn - r.target;
+      const cells = [r.name, fmt(r.target), fmt(r.drawn), (diff >= 0 ? '+' : '') + fmt(diff)];
+      cells.forEach((txt, idx) => {
+        const td = document.createElement('td');
+        td.textContent = txt;
+        if (idx > 0) td.className = 'num';
+        tr.appendChild(td);
+      });
+      body.appendChild(tr);
+    }
+  }
+
+  function drawCircles(circles, descText) {
+    const svg = get('stage');
+    svg.textContent = '';
+    const title = el('title', { id: 'svgTitle' }, 'Area-scaled Venn diagram');
+    const desc = el('desc', { id: 'svgDesc' }, descText);
+    svg.append(title, desc);
+    svg.append(el('rect', { x: 0, y: 0, width: 640, height: 420, fill: '#ffffff' }));
+
+    const active = circles.filter((c) => c.r > 0);
+    if (!active.length) {
+      svg.append(el('text', { x: 320, y: 210, 'text-anchor': 'middle', fill: '#64748b', 'font-size': 16 }, 'All group sizes are 0'));
+      return;
+    }
+    const minX = Math.min(...active.map((c) => c.x - c.r));
+    const maxX = Math.max(...active.map((c) => c.x + c.r));
+    const minY = Math.min(...active.map((c) => c.y - c.r));
+    const maxY = Math.max(...active.map((c) => c.y + c.r));
+    const w = Math.max(maxX - minX, 0.001);
+    const h = Math.max(maxY - minY, 0.001);
+    const pad = 48;
+    const scale = Math.min((640 - pad * 2) / w, (420 - pad * 2) / h);
+    const cx = (minX + maxX) / 2;
+    const cy = (minY + maxY) / 2;
+
+    for (const c of active) {
+      const sx = 320 + (c.x - cx) * scale;
+      const sy = 210 + (c.y - cy) * scale;
+      const sr = c.r * scale;
+      svg.append(el('circle', {
+        cx: sx.toFixed(2),
+        cy: sy.toFixed(2),
+        r: sr.toFixed(2),
+        fill: c.color.fill,
+        'fill-opacity': 0.34,
+        stroke: c.color.stroke,
+        'stroke-width': 2.5,
+      }));
+      const ly = sy - sr - 10 >= 18 ? sy - sr - 10 : sy + 5;
+      svg.append(el('text', {
+        x: sx.toFixed(2),
+        y: ly.toFixed(2),
+        'text-anchor': 'middle',
+        fill: '#0f172a',
+        'font-family': 'system-ui, sans-serif',
+        'font-size': 14,
+        'font-weight': 700,
+      }, `${c.label} (${c.size})`));
+    }
+  }
+
+  function update() {
+    const labelA = get('labelA').value.trim() || 'A';
+    const labelB = get('labelB').value.trim() || 'B';
+    const labelC = get('labelC').value.trim() || 'C';
+    const A = readNum('sizeA');
+    const B = readNum('sizeB');
+    const AB = readNum('ovAB');
+
+    const baseInvalid = [A, B, AB].some((v) => Number.isNaN(v) || v < 0);
+    if (baseInvalid) {
+      setStatus('error', 'Enter non-negative numbers for every field.');
+      get('saveSvg').disabled = true;
+      get('savePng').disabled = true;
+      renderTable([]);
+      return;
+    }
+    if (AB > Math.min(A, B) + 1e-9) {
+      setStatus('error', `Impossible overlap: ${labelA} ∩ ${labelB} (${AB}) cannot exceed the smaller group (${Math.min(A, B)}).`);
+      get('saveSvg').disabled = true;
+      get('savePng').disabled = true;
+      renderTable([]);
+      return;
+    }
+
+    const rA = Math.sqrt(A / Math.PI);
+    const rB = Math.sqrt(B / Math.PI);
+    const dAB = distanceForOverlap(rA, rB, AB);
+
+    if (mode === 2) {
+      const drawnAB = circleOverlap(rA, rB, dAB);
+      drawCircles(
+        [
+          { label: labelA, size: A, x: 0, y: 0, r: rA, color: COLORS[0] },
+          { label: labelB, size: B, x: dAB, y: 0, r: rB, color: COLORS[1] },
+        ],
+        `${labelA} has area ${A}, ${labelB} has area ${B}, overlap ${drawnAB.toFixed(2)}.`,
+      );
+      renderTable([
+        { name: labelA, target: A, drawn: Math.PI * rA * rA },
+        { name: labelB, target: B, drawn: Math.PI * rB * rB },
+        { name: `${labelA} ∩ ${labelB}`, target: AB, drawn: drawnAB },
+      ]);
+      get('saveSvg').disabled = false;
+      get('savePng').disabled = false;
+      setStatus('', 'Exact circle areas match your numbers.');
+      return;
+    }
+
+    const C = readNum('sizeC');
+    const AC = readNum('ovAC');
+    const BC = readNum('ovBC');
+    const ABC = readNum('ovABC');
+    if ([C, AC, BC, ABC].some((v) => Number.isNaN(v) || v < 0)) {
+      setStatus('error', 'Enter non-negative numbers for every field.');
+      get('saveSvg').disabled = true;
+      get('savePng').disabled = true;
+      renderTable([]);
+      return;
+    }
+    if (AC > Math.min(A, C) + 1e-9 || BC > Math.min(B, C) + 1e-9 || ABC > Math.min(AB, AC, BC) + 1e-9) {
+      setStatus('error', 'Impossible overlap: an overlap cannot be larger than the groups or pairwise overlaps containing it.');
+      get('saveSvg').disabled = true;
+      get('savePng').disabled = true;
+      renderTable([]);
+      return;
+    }
+
+    const rC = Math.sqrt(C / Math.PI);
+    const dAC = distanceForOverlap(rA, rC, AC);
+    const dBC = distanceForOverlap(rB, rC, BC);
+
+    // Place C using the law of cosines from exact pairwise distances.
+    let xC = 0, yC = 0, exactPairwise = true;
+    if (dAB < 1e-9) {
+      xC = dAC;
+      yC = 0;
+      if (Math.abs(dAC - dBC) > 1e-3) exactPairwise = false;
+    } else {
+      xC = (dAC * dAC - dBC * dBC + dAB * dAB) / (2 * dAB);
+      const ySq = dAC * dAC - xC * xC;
+      if (ySq < -1e-6) {
+        exactPairwise = false;
+        yC = 0;
+      } else {
+        yC = -Math.sqrt(Math.max(0, ySq));
+      }
+    }
+
+    const cA = { label: labelA, size: A, x: 0, y: 0, r: rA, color: COLORS[0] };
+    const cB = { label: labelB, size: B, x: dAB, y: 0, r: rB, color: COLORS[1] };
+    const cC = { label: labelC, size: C, x: xC, y: yC, r: rC, color: COLORS[2] };
+    const drawnAB = circleOverlap(rA, rB, Math.hypot(cB.x - cA.x, cB.y - cA.y));
+    const drawnAC = circleOverlap(rA, rC, Math.hypot(cC.x - cA.x, cC.y - cA.y));
+    const drawnBC = circleOverlap(rB, rC, Math.hypot(cC.x - cB.x, cC.y - cB.y));
+    const drawnABC = estimateTripleOverlap(cA, cB, cC);
+
+    drawCircles([cA, cB, cC], `3-set Venn diagram for ${labelA}, ${labelB}, and ${labelC}.`);
+    const rows = [
+      { name: labelA, target: A, drawn: Math.PI * rA * rA },
+      { name: labelB, target: B, drawn: Math.PI * rB * rB },
+      { name: labelC, target: C, drawn: Math.PI * rC * rC },
+      { name: `${labelA} ∩ ${labelB}`, target: AB, drawn: drawnAB },
+      { name: `${labelA} ∩ ${labelC}`, target: AC, drawn: drawnAC },
+      { name: `${labelB} ∩ ${labelC}`, target: BC, drawn: drawnBC },
+      { name: `${labelA} ∩ ${labelB} ∩ ${labelC}`, target: ABC, drawn: drawnABC },
+    ];
+    renderTable(rows);
+    get('saveSvg').disabled = false;
+    get('savePng').disabled = false;
+
+    const maxDiff = Math.max(...rows.map((r) => Math.abs(r.drawn - r.target)));
+    if (!exactPairwise) {
+      setStatus('warn', 'Approximate layout: these pairwise overlaps cannot form an exact triangle of circles.');
+    } else if (maxDiff > Math.max(0.5, 0.02 * Math.max(A, B, C, 1))) {
+      setStatus('warn', 'Approximate layout: three circles cannot hit this exact triple overlap (drawn using exact pairwise overlaps).');
+    } else {
+      setStatus('', 'Circle areas match your numbers closely (triple overlap estimated on a 180×180 grid).');
+    }
+  }
+
+  function setMode(next) {
+    mode = next;
+    get('mode2').setAttribute('aria-pressed', String(next === 2));
+    get('mode3').setAttribute('aria-pressed', String(next === 3));
+    document.querySelectorAll('.set3').forEach((n) => n.classList.toggle('hidden', next !== 3));
+    update();
+  }
+
+  function downloadBlob(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function svgString() {
+    return new XMLSerializer().serializeToString(get('stage'));
+  }
+
+  get('saveSvg').addEventListener('click', () => {
+    downloadBlob(new Blob([svgString()], { type: 'image/svg+xml;charset=utf-8' }), 'venn-diagram.svg');
+  });
+
+  get('savePng').addEventListener('click', () => {
+    const svgBlob = new Blob([svgString()], { type: 'image/svg+xml;charset=utf-8' });
+    const url = URL.createObjectURL(svgBlob);
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      canvas.width = 1280;
+      canvas.height = 840;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      URL.revokeObjectURL(url);
+      canvas.toBlob((png) => { if (png) downloadBlob(png, 'venn-diagram.png'); }, 'image/png');
+    };
+    img.onerror = () => URL.revokeObjectURL(url);
+    img.src = url;
+  });
+
+  get('mode2').addEventListener('click', () => setMode(2));
+  get('mode3').addEventListener('click', () => setMode(3));
+  get('loadExample').addEventListener('click', () => {
+    if (mode === 2) {
+      get('sizeA').value = '100'; get('sizeB').value = '60'; get('ovAB').value = '25';
+    } else {
+      get('sizeA').value = '100'; get('sizeB').value = '80'; get('sizeC').value = '60';
+      get('ovAB').value = '30'; get('ovAC').value = '20'; get('ovBC').value = '20'; get('ovABC').value = '8';
+    }
+    update();
+  });
+
+  document.querySelectorAll('input').forEach((input) => input.addEventListener('input', update));
+  update();
+</script>
+</body>
+</html>
