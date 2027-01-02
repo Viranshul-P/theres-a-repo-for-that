@@ -7,6 +7,7 @@ For people and for AI coding tools. Read this before you change code.
 1. `src/useFinder.ts` starts with the write-ups in `tools/`, then loads `data/github.json`, the big list collected from GitHub.
 2. `src/tools.ts` joins both lists. A project that has a write-up is never listed twice.
 3. `src/search.ts` drops filler words ("is there an app to"), shortens the rest to a stem, adds words from `data/same-meaning.json`, and ranks tools. A tool that covers more of the question wins, then popular tools.
+   When `data/meaning.bin` has loaded, `src/meaning.ts` also compares what the question and each tool mean. That can add tools, but never makes one fit.
 4. `src/pages/Home.tsx` leaves out what does not run on the chosen device, and says "There's a repo for that." only if a tool covers more than half of the question.
 
 All of it runs in the browser. There is no server. `npm run build` writes every page as HTML, so search engines can read it.
@@ -23,7 +24,8 @@ All of it runs in the browser. There is no server. `npm run build` writes every 
 | `data/not-listed.txt` | Projects we never collect, such as password stealers |
 | `data/same-meaning.json` | Groups of words that mean the same |
 | `data/questions.json` | Real questions with a known answer, for `npm run score` |
-| `scripts/` | Collecting from GitHub, and publishing the drafted issues |
+| `data/meaning.bin` | Word table for comparing meaning. Made by `node scripts/make-meaning.mjs`, never edited by hand. Its licence is `public/meaning-license.txt` |
+| `scripts/` | Collecting from GitHub, publishing the drafted issues, and making the word table |
 | `src/pages/` | One file per page. A new page goes in `App.tsx` and in `prerender.tsx` |
 
 ## Rules
