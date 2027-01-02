@@ -1,0 +1,23 @@
+{
+  "name": "GnuCash",
+  "repo": "Gnucash/gnucash",
+  "site": "https://www.gnucash.org",
+  "about": "Keeps track of personal and small-business income, expenses, bank accounts, and invoices on your computer.",
+  "group": "Home, money and habits",
+  "solves": [
+    "track small business income and expenses",
+    "do personal and business bookkeeping",
+    "manage business accounts and customer invoices"
+  ],
+  "runsOn": [
+    "Windows",
+    "Mac",
+    "Linux"
+  ],
+  "steps": [
+    "Download and install GnuCash from gnucash.org.",
+    "Create a new account file and choose the categories you need.",
+    "Add your income, expenses, or customer invoices."
+  ],
+  "watchOut": "Uses double-entry accounting, so the layout can feel busy at first."
+}
