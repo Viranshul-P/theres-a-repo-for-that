@@ -1,0 +1,15 @@
+{
+  "name": "LXQt",
+  "repo": "lxqt/lxqt",
+  "site": "https://lxqt-project.org",
+  "about": "A light desktop for Linux with a classic look. Lubuntu is a ready-made system that uses it.",
+  "group": "Your computer",
+  "solves": ["a light desktop for an old computer", "make an old laptop usable with Linux", "light Linux with a classic menu"],
+  "runsOn": ["Linux"],
+  "steps": [
+    "Download Lubuntu, a Linux system that uses the LXQt desktop.",
+    "Write the downloaded file to a USB stick as a bootable image.",
+    "Start the computer from the stick and choose to try it before installing."
+  ],
+  "watchOut": "LXQt is only the desktop, so you need a Linux system with it. Back up your files before installing one."
+}

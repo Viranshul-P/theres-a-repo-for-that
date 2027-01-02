@@ -1,0 +1,15 @@
+{
+  "name": "Auto Tab Discard",
+  "repo": "rNeomy/auto-tab-discard",
+  "site": "https://webextension.org/listing/tab-discard.html",
+  "about": "Puts browser tabs you are not using to sleep, so they stop using memory.",
+  "group": "Your computer",
+  "solves": ["my browser uses too much memory", "keep many tabs open on an old laptop", "browser is slow with lots of tabs"],
+  "runsOn": ["browser extension"],
+  "steps": [
+    "Add Auto Tab Discard from your browser's add-on store (Chrome, Edge, Firefox or Opera).",
+    "In its options, choose how long a tab can sit unused before it is put to sleep.",
+    "Click a sleeping tab to load it again."
+  ],
+  "watchOut": "It asks for access to the sites you visit. A tab that was put to sleep has to load again."
+}
