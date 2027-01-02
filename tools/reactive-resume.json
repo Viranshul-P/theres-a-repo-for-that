@@ -1,0 +1,16 @@
+{
+  "name": "Reactive Resume",
+  "repo": "reactive-resume/reactive-resume",
+  "site": "https://rxresu.me",
+  "about": "Builds a CV or resume from a form, shows the page as you type and saves it as a PDF.",
+  "group": "Documents and reading",
+  "solves": ["build a CV", "make a resume for a job application", "free resume builder"],
+  "runsOn": ["web browser", "your own server"],
+  "steps": [
+    "Open rxresu.me and create a free account.",
+    "Select Documents, then New document.",
+    "Fill in your name, contact details and each section.",
+    "Select Download PDF."
+  ],
+  "watchOut": "On rxresu.me your CV is saved on their server, not only on your computer."
+}

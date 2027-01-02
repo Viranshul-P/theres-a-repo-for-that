@@ -1,0 +1,16 @@
+{
+  "name": "ONLYOFFICE Desktop Editors",
+  "repo": "ONLYOFFICE/DesktopEditors",
+  "site": "https://www.onlyoffice.com/desktop",
+  "about": "A free office program for slides, documents and spreadsheets that works without the internet.",
+  "group": "Documents and reading",
+  "solves": ["make slides for a presentation", "free PowerPoint alternative", "open and edit a pptx file offline"],
+  "runsOn": ["Windows", "Mac", "Linux"],
+  "steps": [
+    "Download the desktop editors from onlyoffice.com and install them.",
+    "Create a new presentation.",
+    "Type your title and text in the boxes on the slide.",
+    "Use Add Slide for each new slide, then save the file."
+  ],
+  "watchOut": "The AI add-on is optional. If you connect it to an online AI service, what you ask it to work on is sent there."
+}
