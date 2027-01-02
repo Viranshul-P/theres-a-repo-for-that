@@ -1,0 +1,20 @@
+{
+  "name": "Decision tree builder",
+  "about": "Draw a tree of questions, answers and outcomes. Save it as a JSON file to open and edit later.",
+  "group": "Photos and drawing",
+  "solves": [
+    "make a decision tree",
+    "draw questions and branching answers",
+    "draw a flowchart with yes and no answers",
+    "save a decision tree as JSON",
+    "open and edit a saved decision tree"
+  ],
+  "runsOn": ["web browser"],
+  "steps": [
+    "Type your first question or load the example.",
+    "Choose Add question or Add outcome, then type the answer that leads there.",
+    "Select a box to edit it. Choose Fit tree to see all the branches.",
+    "Choose Save JSON to download your tree. Use Open JSON to edit it later."
+  ],
+  "watchOut": "Closing or reloading the page clears any changes you have not saved."
+}
