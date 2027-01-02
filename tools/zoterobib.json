@@ -1,0 +1,28 @@
+{
+  "name": "ZoteroBib",
+  "repo": "zotero/zoterobib",
+  "site": "https://zbib.org",
+  "about": "Creates formatted citations and bibliographies from a link, DOI, ISBN, or paper ID, with no account needed.",
+  "group": "Notes and studying",
+  "solves": [
+    "cite sources for an essay",
+    "make a bibliography in APA or MLA",
+    "format references for a paper"
+  ],
+  "runsOn": [
+    "web browser"
+  ],
+  "steps": [
+    "Open zbib.org in your browser.",
+    "Paste a URL, ISBN, DOI, PMID, or arXiv ID and click Cite.",
+    "Pick your citation style, review the list, and click Copy to Clipboard."
+  ],
+  "watchOut": "Your list is kept in your browser. Clearing browser data deletes it unless you copy it or create a link to it.",
+  "triedBy": [
+    {
+      "who": "harshittDEV",
+      "on": "macOS 27 (Apple Silicon)",
+      "when": "2027-01"
+    }
+  ]
+}

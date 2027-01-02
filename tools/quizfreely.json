@@ -1,0 +1,28 @@
+{
+  "name": "Quizfreely",
+  "repo": "quizfreely/quizfreely",
+  "site": "https://quizfreely.org",
+  "about": "Make flashcards and take unlimited free practice tests with multiple-choice, true/false, or written questions.",
+  "group": "Notes and studying",
+  "solves": [
+    "make a practice quiz for an exam",
+    "practise with multiple choice questions",
+    "create a quiz without paying"
+  ],
+  "runsOn": [
+    "web browser"
+  ],
+  "steps": [
+    "Open quizfreely.org/dashboard in your browser to use it without signing in.",
+    "Click New Studyset, add your title and term-definition pairs, and click Create.",
+    "Open Practice Test, choose your question types, answer them, and click Submit to see your score."
+  ],
+  "watchOut": "When signed out, sets are stored only in your browser. Create an account if you want to save them across devices or share them.",
+  "triedBy": [
+    {
+      "who": "harshittDEV",
+      "on": "macOS 27 (Apple Silicon)",
+      "when": "2027-01"
+    }
+  ]
+}
