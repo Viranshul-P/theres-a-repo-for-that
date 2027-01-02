@@ -1,30 +1,30 @@
-﻿{
-    "name":  "KeePassXC",
-    "repo":  "keepassxreboot/keepassxc",
-    "site":  "https://keepassxc.org",
-    "about":  "Keeps your passwords in one locked file on your own computer and fills them in for you.",
-    "group":  "Privacy and safety",
-    "solves":  [
-                   "remember all my passwords",
-                   "store passwords without the cloud",
-                   "stop using the same password everywhere"
-               ],
-    "runsOn":  [
-                   "Windows",
-                   "Mac",
-                   "Linux"
-               ],
-    "steps":  [
-                  "Install it and create a database with a strong main password.",
-                  "Add your accounts.",
-                  "Install the browser extension to fill in passwords."
-              ],
-    "watchOut":  "Nobody can recover your main password. Back up the database file.",
-    "triedBy":  [
-                    {
-                        "who":  "tharunreddy08",
-                        "when":  "2027-01",
-                        "on":  "Windows 11"
-                    }
-                ]
+{
+  "name": "KeePassXC",
+  "repo": "keepassxreboot/keepassxc",
+  "site": "https://keepassxc.org",
+  "about": "Keeps your passwords in one locked file on your own computer and fills them in for you.",
+  "group": "Privacy and safety",
+  "solves": [
+    "remember all my passwords",
+    "store passwords without the cloud",
+    "stop using the same password everywhere"
+  ],
+  "runsOn": [
+    "Windows",
+    "Mac",
+    "Linux"
+  ],
+  "steps": [
+    "Install it and create a database with a strong main password.",
+    "Add your accounts.",
+    "Install the browser extension to fill in passwords."
+  ],
+  "triedBy": [
+    {
+      "who": "tharunreddy08",
+      "on": "Windows 11",
+      "when": "2027-01"
+    }
+  ],
+  "watchOut": "Nobody can recover your main password. Back up the database file."
 }
