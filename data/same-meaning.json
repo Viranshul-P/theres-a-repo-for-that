@@ -26,7 +26,7 @@
   ["password", "passwords", "credential"],
   ["torrent", "bittorrent"],
   ["todo", "task", "to do list", "todo list"],
-  ["bookmark", "read later", "pocket"],
+  ["bookmark", "read later", "read it later", "pocket"],
   ["presentation", "slides", "slideshow"],
   ["invoice", "billing"],
   ["timer", "pomodoro", "stopwatch"],
@@ -35,6 +35,7 @@
   ["bigger", "upscale", "enlarge"],
   ["sharper", "upscale", "enhance"],
   ["control", "remote", "mirror"],
+  ["remote", "vnc", "remote desktop"],
   ["remember", "remind", "reminder"],
   ["subtitle", "caption"],
   ["calendar", "schedule"],
@@ -54,5 +55,10 @@
   ["font", "typeface"],
   ["spreadsheet", "worksheet"],
   ["animation", "cartoon maker"],
-  ["dictionary", "word definitions"]
+  ["dictionary", "word definitions"],
+  ["firewall", "connection blocker", "network blocker"],
+  ["photoshop", "photo editor", "image editor"],
+  ["java", "jar", "j2me"],
+  ["simultaneous", "side by side", "at once", "at the same time"],
+  ["terminal", "console", "shell"]
 ]

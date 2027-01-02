@@ -15,6 +15,7 @@ const FILLER = new Set(
 export function stem(word: string): string {
   if (word.length < 4 || !/^[a-z]+$/.test(word)) return word;
   let w = word;
+  if (w.length > 5 && w.endsWith('ly')) w = w.slice(0, -2);
   if (w.endsWith('ies') && w.length > 4) w = w.slice(0, -3) + 'y';
   else if (/(ss|x|ch|sh)es$/.test(w)) w = w.slice(0, -2);
   else if (w.endsWith('s') && !/(ss|us|is)$/.test(w)) w = w.slice(0, -1);
@@ -43,6 +44,13 @@ for (const entries of sameMeaning as string[][]) {
   }
 }
 
+/** The words of a tool's text, and the word for every phrase in it, so "read-it-later" is also found as "bookmark". */
+function toolWords(text: string): string[] {
+  const all = words(text);
+  const line = ` ${all.join(' ')} `;
+  return [...all, ...phrases.filter(([phrase]) => line.includes(phrase)).map(([, word]) => word.trim())];
+}
+
 /** The words of a question that matter, stemmed, without repeats. */
 export function keyWords(question: string): string[] {
   let text = ` ${words(question).join(' ')} `;
@@ -67,7 +75,7 @@ export function makeFinder(tools: Tool[], meaning?: Meaning): Finder {
       const value = tool[field as keyof Tool];
       return Array.isArray(value) ? value.join(' ') : String(value ?? '');
     },
-    tokenize: words,
+    tokenize: toolWords,
     processTerm: (word) => (FILLER.has(word) ? null : stem(word)),
   });
   index.addAll(tools);

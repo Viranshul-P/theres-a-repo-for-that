@@ -19,7 +19,7 @@ it('lists no project twice', () => {
 });
 
 it('treats forms of a word as the same word', () => {
-  for (const [a, b] of [['photos', 'photo'], ['splitting', 'split'], ['copies', 'copy'], ['recorder', 'recording'], ['notes', 'note']]) {
+  for (const [a, b] of [['photos', 'photo'], ['splitting', 'split'], ['copies', 'copy'], ['recorder', 'recording'], ['notes', 'note'], ['remotely', 'remote']]) {
     expect(stem(a)).toBe(stem(b));
   }
   expect(stem('c++')).toBe('c++');
@@ -33,6 +33,16 @@ it('ignores filler words, but not when there is nothing else', () => {
 });
 
 it('reads a phrase as one thing', () => expect(keyWords('optical character recognition')).toEqual(['ocr']));
+
+it('reads a phrase in the text of a tool, too', () => {
+  const tool = (key: string, about: string, topics?: string[]): Tool => ({ key, name: key, about, topics, runsOn: ['web browser'], stars: 1 });
+  const small = makeFinder([tool('a', 'saves articles', ['read-it-later']), tool('b', 'plays chess'), tool('c', 'finds text by optical character recognition')]);
+  expect(small('bookmarks').map(({ tool }) => tool.key)).toEqual(['a']);
+  expect(small('ocr').map(({ tool }) => tool.key)).toEqual(['c']);
+  // The words themselves still count.
+  expect(small('articles to read')[0].tool.key).toBe('a');
+  expect(small('character')[0].tool.key).toBe('c');
+});
 
 it('says so when nothing fits', () => {
   const tool = (key: string, about: string): Tool => ({ key, name: key, about, runsOn: ['Windows'], stars: 1 });
