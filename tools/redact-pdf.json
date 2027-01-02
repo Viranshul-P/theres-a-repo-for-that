@@ -1,0 +1,27 @@
+{
+  "name": "Redact a PDF",
+  "about": "Blacks out private parts of a PDF by turning every page into a flat picture, so hidden text and file details are removed.",
+  "group": "Documents and reading",
+  "solves": [
+    "black out text in a PDF for good",
+    "hide private information in a PDF",
+    "redact a PDF offline",
+    "remove text behind a black box in a PDF"
+  ],
+  "runsOn": [
+    "web browser"
+  ],
+  "steps": [
+    "Choose your PDF file. It stays on your device.",
+    "Draw a solid box over each private part on every page, or use Add a box with the keyboard.",
+    "Press Save redacted PDF, then open the saved file and check every page before sharing it."
+  ],
+  "watchOut": "The saved file is pictures only: text cannot be selected or searched, and it may be larger. Not certified for legal or official filings. Always check the saved PDF before sharing it.",
+  "triedBy": [
+    {
+      "who": "harshittDEV",
+      "on": "macOS 27 (Apple Silicon)",
+      "when": "2027-01"
+    }
+  ]
+}
