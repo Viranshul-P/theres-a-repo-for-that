@@ -1,0 +1,662 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- Keep this line exactly as it is. It stops the tool from sending anything over the internet. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src blob: data:; media-src blob: data:; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Decision tree builder</title>
+<style>
+  * { box-sizing: border-box; min-width: 0; }
+  body { font: 1rem/1.45 system-ui, sans-serif; color: #16213a; background: #fff; margin: 0; padding: 1rem; overflow-wrap: anywhere; }
+  main { max-width: 960px; margin: auto; }
+  header, .actions { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+  h1 { font-size: 1.35rem; margin: 0; }
+  header { margin: .75rem 0; }
+  header label { flex: 1 1 16rem; display: flex; align-items: center; gap: .5rem; white-space: nowrap; }
+  .layout { display: grid; grid-template-columns: minmax(280px, 33%) minmax(0, 1fr); gap: 1rem; align-items: start; }
+  fieldset, dialog { border: 1px solid #cbd5e1; border-radius: .6rem; padding: .9rem; color: inherit; }
+  fieldset { margin: 0; }
+  legend { font-weight: 700; padding: 0 .35rem; }
+  label, h2 { display: block; font-size: .95rem; font-weight: 600; margin: 0; }
+  p { margin: .4rem 0; color: #475467; font-size: .92rem; }
+  input, textarea, select { display: block; font: 1rem/1.45 system-ui, sans-serif; width: 100%; padding: .42rem .55rem; border: 1.5px solid #64748b; border-radius: .45rem; color: inherit; background: #fff; margin-top: .25rem; }
+  textarea { resize: vertical; }
+  button { font: inherit; font-weight: 600; color: #fff; background: #16213a; border: 0; border-radius: .45rem; padding: .5rem .75rem; cursor: pointer; }
+  button.secondary { color: #16213a; background: #e2e8f0; }
+  button.delete { color: #991b1b; background: #fef2f2; }
+  :focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }
+  #editor > * + *, #add { margin-top: .75rem; }
+  .answer { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: .4rem; margin-top: .55rem; }
+  .answer input, #type { margin: 0; }
+  .answer button, #add button { padding-inline: .6rem; }
+  .type { display: grid; grid-template-columns: max-content 1fr; align-items: center; gap: .75rem; }
+  #editor #hint { font-size: .85rem; margin-top: .35rem; }
+  #smaller, #larger { min-width: 44px; }
+  @media (max-width: 310px) {
+    .answer { grid-template-columns: auto auto; }
+    .answer input { grid-column: 1 / -1; }
+  }
+  #branches { max-height: 16rem; overflow: auto; padding: 0 .4rem .4rem; }
+  #fileError { color: #991b1b; }
+  #file, #branches:empty { display: none; }
+  #fileError:empty, #editor #status:empty { margin: 0; }
+  #preview { height: clamp(20rem, 54vh, 25rem); overflow: auto; align-content: safe center; border: 1px solid #cbd5e1; border-radius: .45rem; margin: .65rem 0; }
+  #diagram { display: block; margin: auto; font: 15px system-ui, sans-serif; text-anchor: middle; fill: #16213a; }
+  .edges path { fill: none; stroke: #64748b; stroke-width: 1.6; }
+  .edges text { font-size: 14px; font-weight: 600; fill: #475467; }
+  #diagram [role="button"] { cursor: pointer; }
+  #diagram rect { fill: #f8fafc; stroke: #64748b; stroke-width: 1.5; }
+  #diagram .outcome rect { fill: #ecfdf5; stroke: #047857; }
+  .kind { font-size: 13px; font-weight: 700; fill: #475467; }
+  .outcome .kind { fill: #065f46; }
+  #diagram [aria-current] rect { fill: #eff6ff; stroke: #1d4ed8; stroke-width: 3; }
+  #diagram [aria-current] .kind { fill: #1d4ed8; }
+  summary { cursor: pointer; font-weight: 600; padding: .35rem; }
+  #percent { font-variant-numeric: tabular-nums; }
+  button:disabled { opacity: .55; cursor: default; }
+  #outline { display: grid; gap: .35rem; max-height: 28rem; overflow: auto; padding: .4rem; }
+  #outline button { text-align: left; color: inherit; background: #f1f5f9; border-left: .25rem solid #cbd5e1; }
+  #outline button[aria-current] { color: #1d4ed8; background: #eff6ff; border-color: currentColor; }
+  #outline span { display: block; font-size: .88rem; font-weight: 400; }
+  dialog { width: min(24rem, 90%); }
+  dialog p { margin-bottom: 1rem; max-height: 40vh; overflow: auto; }
+  dialog::backdrop { background: #16213a66; }
+  @media (max-width: 720px) {
+    body { padding: .75rem; }
+    .layout { grid-template-columns: minmax(0, 1fr); }
+    button, input, select { min-height: 44px; }
+    header label { flex-basis: 100%; }
+    fieldset { padding: .7rem; }
+    #preview { height: 20rem; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>Decision tree builder</h1>
+  <p>Add an answer that leads to a question or outcome. Select a box to edit it.</p>
+  <header>
+    <label>Tree title<input id="title" placeholder="Untitled tree"></label>
+    <button id="save">Save JSON</button>
+    <button class="secondary" id="open">Open JSON</button>
+    <input type="file" id="file" accept=".json,application/json" hidden>
+    <button class="secondary" id="example">Load example</button>
+    <button class="secondary" id="reset">Reset</button>
+  </header>
+  <p id="fileError" role="alert"></p>
+  <div class="layout">
+    <fieldset id="editor">
+      <legend>Edit selection</legend>
+      <button class="secondary" id="parent">Back to parent question</button>
+      <label class="type">Type
+        <select id="type" aria-describedby="hint">
+          <option value="question">Question</option>
+          <option value="outcome" id="outcome">Outcome</option>
+        </select>
+      </label>
+      <p id="hint">Only questions can have answers.</p>
+      <label><span id="kind">Question</span><textarea id="text" rows="2" placeholder="Type a question"></textarea></label>
+      <section id="answers">
+        <h2>Answers</h2>
+        <div id="branches"></div>
+        <div id="add" class="actions">
+          <button id="questionChild">Add question</button>
+          <button id="outcomeChild">Add outcome</button>
+        </div>
+      </section>
+      <p id="status" role="status"></p>
+    </fieldset>
+    <fieldset>
+      <legend>Tree preview</legend>
+      <div class="actions">
+        <button class="secondary" id="smaller" aria-label="Zoom out">−</button>
+        <output id="percent" aria-label="Zoom"></output>
+        <button class="secondary" id="larger" aria-label="Zoom in">+</button>
+        <button class="secondary" id="fit">Fit tree</button>
+      </div>
+      <div id="preview" tabindex="0" role="region" aria-label="Scrollable tree">
+        <svg id="diagram" role="group" aria-label="Decision tree"></svg>
+      </div>
+      <details>
+        <summary>Tree outline</summary>
+        <div id="outline"></div>
+      </details>
+    </fieldset>
+  </div>
+</main>
+<dialog id="confirm" aria-labelledby="message">
+  <p id="message"></p>
+  <div class="actions">
+    <button id="cancel" class="secondary" autofocus>Cancel</button>
+    <button id="proceed">Delete</button>
+  </div>
+</dialog>
+
+<script>
+  const get = (id) => document.getElementById(id);
+  let nextId = 1;
+  let importedIds = new Set();
+  let exampleSnapshot = null;
+
+  function nextNodeId() {
+    while (importedIds.has(String(nextId))) nextId++;
+    return String(nextId);
+  }
+
+  function makeNode(type, text = '') {
+    const id = nextNodeId();
+    nextId++;
+    return { id, type, text, branches: [] };
+  }
+
+  function newTree(title = '', question = '') {
+    return { version: 1, title, root: makeNode('question', question) };
+  }
+
+  let tree = newTree();
+  let selectedId = tree.root.id;
+
+  // Keep parent links and display depth out of the saved tree.
+  function* walk(node, parent = null, label = '', depth = 0) {
+    yield { node, parent, label, depth };
+    for (const branch of node.branches) {
+      yield* walk(branch.child, node, branch.label, depth + 1);
+    }
+  }
+
+  function findNode(id) {
+    for (const entry of walk(tree.root)) {
+      if (entry.node.id === id) return entry;
+    }
+  }
+
+  function validType(type) {
+    return type === 'question' || type === 'outcome';
+  }
+
+  function changeType(node, type) {
+    if (!validType(type) || (type === 'outcome' && node.branches.length)) return false;
+    node.type = type;
+    return true;
+  }
+
+  function addBranch(node, label, type, text) {
+    if (node.type !== 'question' || !validType(type) || !label.trim()) return;
+    const child = makeNode(type, text);
+    node.branches.push({ label, child });
+    return child;
+  }
+
+  function deleteBranch(parent, branch) {
+    const index = parent.branches.indexOf(branch);
+    if (index < 0) return;
+    parent.branches.splice(index, 1);
+    selectedId = parent.id;
+  }
+
+  function exampleTree() {
+    const example = newTree('Task prioritisation', 'Is the task urgent?');
+    const urgent = addBranch(example.root, 'Yes', 'question', 'Can someone else do it?');
+    addBranch(urgent, 'Yes', 'outcome', 'Ask them to take it on.');
+    addBranch(urgent, 'No', 'outcome', 'Do it now.');
+    const later = addBranch(example.root, 'No', 'question', 'Is it important?');
+    addBranch(later, 'Yes', 'outcome', 'Set aside time for it.');
+    addBranch(later, 'No', 'outcome', 'Drop it from your list.');
+    return example;
+  }
+
+  // Even at 100 levels, 500 nodes plus escaped text and indentation fit in 4 MiB.
+  const maxBytes = 4 * 1024 * 1024;
+  const maxNodes = 500;
+  const maxLevels = 100;
+  const maxText = 32000;
+  const tooMany = 'A tree can have up to 500 questions and outcomes.';
+  const tooDeep = 'A tree can have up to 100 levels.';
+  const tooLong = 'This tree has too much text. Shorten it to fit 32,000 characters, including names and IDs.';
+  const invalid = 'This file does not have the right structure for a decision tree.';
+
+  // Rebuild the document from known fields. Never merge file data into live objects.
+  function validateDocument(value) {
+    function fields(object, names) {
+      if (!object || typeof object !== 'object' || Array.isArray(object) ||
+          Object.keys(object).length !== names.length || !names.every(name => Object.hasOwn(object, name))) {
+        throw new Error(invalid);
+      }
+    }
+
+    const ids = new Set();
+    let remaining = maxText;
+    function string(text, required = false) {
+      if (typeof text !== 'string' || (required && !text.trim())) throw new Error(invalid);
+      remaining -= text.length;
+      if (remaining < 0) throw new Error(tooLong);
+      return text;
+    }
+
+    function readNode(node, level) {
+      if (level > maxLevels) throw new Error(tooDeep);
+      fields(node, ['id', 'type', 'text', 'branches']);
+      const id = string(node.id, true);
+      if (ids.has(id)) throw new Error('Two items have the same ID. Each question and outcome needs its own ID.');
+      ids.add(id);
+      const { type, branches } = node;
+      if (!validType(type) || !Array.isArray(branches)) throw new Error(invalid);
+      if (type === 'outcome' && branches.length) throw new Error('An outcome has answers. Only questions can have answers.');
+      if (ids.size + branches.length > maxNodes) throw new Error(tooMany);
+      return {
+        id, type, text: string(node.text),
+        branches: branches.map(branch => {
+          fields(branch, ['label', 'child']);
+          return { label: string(branch.label, true), child: readNode(branch.child, level + 1) };
+        }),
+      };
+    }
+
+    fields(value, ['version', 'title', 'root']);
+    if (value.version !== 1) throw new Error('This version is not supported. Open a version 1 decision tree.');
+    return { version: 1, title: string(value.title), root: readNode(value.root, 1) };
+  }
+
+  // The text budget also bounds the number of lines the SVG may need to draw.
+  function textLength() {
+    let length = tree.title.length;
+    for (const { node, label } of walk(tree.root)) length += node.id.length + node.text.length + label.length;
+    return length;
+  }
+
+  function editText(input, object, key) {
+    if (textLength() - object[key].length + input.value.length > maxText) {
+      input.value = object[key];
+      get('status').textContent = tooLong;
+      return;
+    }
+    object[key] = input.value;
+    get('status').textContent = '';
+    if (key !== 'title') renderPreview();
+  }
+
+  function saveTree() {
+    const file = new Blob([JSON.stringify(tree, null, 2)], { type: 'application/json' });
+    const words = tree.title.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-');
+    const name = [...words].slice(0, 60).join('').replace(/^-+|-+$/g, '');
+    const link = document.createElement('a');
+    const reserved = /^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/.test(name);
+    link.download = (!name || reserved ? 'decision-tree' : name) + '.json';
+    link.href = URL.createObjectURL(file);
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+  }
+
+  async function readTree(file) {
+    if (file.size > maxBytes) throw new Error('This file is too large. Choose a file up to 4 MB.');
+    let text;
+    try {
+      text = new TextDecoder('utf-8', { fatal: true }).decode(await file.arrayBuffer());
+    } catch {
+      throw new Error('Could not read this file. Check that it is available and saved as UTF-8.');
+    }
+    let value;
+    try {
+      value = JSON.parse(text);
+    } catch {
+      throw new Error('This file is empty or is not valid JSON.');
+    }
+    return validateDocument(value);
+  }
+
+  get('save').onclick = saveTree;
+  get('open').onclick = () => {
+    if (!get('open').hasAttribute('aria-busy')) get('file').click();
+  };
+  get('file').onchange = async () => {
+    const file = get('file').files[0];
+    get('file').value = '';
+    if (!file) return;
+    get('fileError').textContent = '';
+    get('open').setAttribute('aria-busy', 'true');
+    let documentTree;
+    try {
+      documentTree = await readTree(file);
+    } catch (error) {
+      get('fileError').textContent = error.message;
+      return;
+    } finally {
+      get('open').removeAttribute('aria-busy');
+    }
+    if (get('confirm').open) {
+      get('fileError').textContent = 'Finish the current action, then open the file again.';
+      return;
+    }
+    replaceTree(() => documentTree);
+  };
+
+  // The site's iframe blocks window.confirm. A dialog keeps focus on the choice.
+  function confirmAction(message, action, apply) {
+    get('message').textContent = message;
+    get('proceed').textContent = action;
+    get('proceed').onclick = () => {
+      get('confirm').close();
+      apply();
+    };
+    get('confirm').showModal();
+  }
+
+  const measure = document.createElement('canvas').getContext('2d');
+  const lineHeight = 19;
+
+  // Use the same font as the SVG. Split a word only if it cannot fit on its own.
+  function wrap(text, font, limit) {
+    measure.font = font;
+    const width = value => measure.measureText(value).width;
+    const lines = [];
+    for (const paragraph of text.split('\n')) {
+      let line = '';
+      for (const word of paragraph.trim().split(/\s+/)) {
+        const next = line ? line + ' ' + word : word;
+        if (width(next) <= limit) {
+          line = next;
+          continue;
+        }
+        if (line) lines.push(line);
+        line = '';
+        for (const letter of word) {
+          if (line && width(line + letter) > limit) {
+            lines.push(line);
+            line = '';
+          }
+          line += letter;
+        }
+      }
+      lines.push(line);
+    }
+    return { lines, width: Math.ceil(lines.reduce((max, line) => Math.max(max, width(line)), 0)) };
+  }
+
+  function layoutTree(root) {
+    const levels = [];
+    const gap = 20;
+    const padding = 12;
+
+    // Pass one reserves a column for each subtree, including its incoming label.
+    function size(node, label, depth) {
+      const text = wrap(node.text.trim() || 'Untitled ' + node.type, '15px system-ui', 150);
+      const answer = wrap(label, '600 14px system-ui', 136);
+      const width = Math.max(112, text.width + 24);
+      const height = 36 + text.lines.length * lineHeight;
+      const level = levels[depth] ??= { height: 0, labelHeight: 0 };
+      level.height = Math.max(level.height, height);
+      level.labelHeight = Math.max(level.labelHeight, answer.lines.length * lineHeight);
+      const children = node.branches.map(branch => size(branch.child, branch.label, depth + 1));
+      const childWidth = children.reduce((sum, child, i) => sum + child.span + (i ? gap : 0), 0);
+      return { node, text, answer, width, height, children, childWidth, span: Math.max(width, answer.width + 16, childWidth) };
+    }
+
+    const top = size(root, '', 0);
+    let bottom = padding;
+    for (const [depth, level] of levels.entries()) {
+      level.fork = bottom + 14;
+      level.y = depth ? bottom + 38 + level.labelHeight : padding;
+      bottom = level.y + level.height;
+    }
+
+    // Pass two centres each node within its reserved space and aligns rows by depth.
+    function place(box, left, depth) {
+      const level = levels[depth];
+      box.x = left + box.span / 2;
+      box.y = level.y;
+      box.fork = level.fork;
+      const { children } = box;
+      let start = box.x - box.childWidth / 2;
+      for (const child of children) {
+        place(child, start, depth + 1);
+        start += child.span + gap;
+      }
+      if (children.length) box.x = (children[0].x + children.at(-1).x) / 2;
+    }
+
+    place(top, padding, 0);
+    return { top, width: top.span + padding * 2, height: bottom + padding };
+  }
+
+  function svg(tag, attributes, text) {
+    const element = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, value);
+    if (text !== undefined) element.textContent = text;
+    return element;
+  }
+
+  function drawLines(group, lines, x, y) {
+    lines.forEach((line, i) => group.append(svg('text', { x, y: y + i * lineHeight }, line)));
+  }
+
+  function drawTree({ top, width, height }) {
+    const edges = svg('g', { 'aria-hidden': true, class: 'edges' });
+    const nodes = svg('g', {});
+    function draw(box) {
+      const { x, y, width, height, node, answer } = box;
+      const kind = node.type === 'question' ? 'Question' : 'Outcome';
+      const group = svg('g', {
+        class: node.type, role: 'button', tabindex: 0, 'data-id': node.id,
+        'aria-label': [answer.lines.join(' '), kind, node.text || 'Untitled'].filter(Boolean).join(', ')
+      });
+      group.append(svg('rect', { x: x - width / 2, y, width, height, rx: node.type === 'question' ? 6 : 26 }));
+      group.append(svg('text', { x, y: y + 19, class: 'kind' }, kind));
+      drawLines(group, box.text.lines, x, y + 40);
+      group.onclick = event => selectNode(node.id, event.detail ? 'pointer' : 'keyboard');
+      group.onkeydown = event => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          selectNode(node.id, 'keyboard');
+        }
+      };
+      nodes.append(group);
+
+      if (!box.children.length) return;
+      const fork = box.children[0].fork;
+      const first = box.children[0].x;
+      const last = box.children.at(-1).x;
+      edges.append(svg('path', { d: `M${x} ${y + height} V${fork} M${first} ${fork} H${last}` }));
+      for (const child of box.children) {
+        const { x, y, answer } = child;
+        const labelHeight = answer.lines.length * lineHeight;
+        const start = (fork + y - labelHeight) / 2;
+        edges.append(svg('path', { d: `M${x} ${fork} V${start - 2} M${x} ${start + labelHeight + 2} V${y}` }));
+        drawLines(edges, answer.lines, x, start + 14);
+        draw(child);
+      }
+    }
+    draw(top);
+    diagram.setAttribute('viewBox', `0 0 ${width} ${height}`);
+    diagram.replaceChildren(edges, nodes);
+  }
+
+  const diagram = get('diagram');
+  const preview = get('preview');
+  let zoom = 1;
+
+  function setZoom(scale) {
+    const bounds = diagram.viewBox.baseVal;
+    const centreX = (preview.scrollLeft + preview.clientWidth / 2) / zoom;
+    const centreY = (preview.scrollTop + preview.clientHeight / 2) / zoom;
+    const oldWidth = diagram.clientWidth;
+    const oldHeight = diagram.clientHeight;
+    zoom = Math.min(3, scale);
+    diagram.setAttribute('width', bounds.width * zoom);
+    diagram.setAttribute('height', bounds.height * zoom);
+    preview.scrollLeft = (oldWidth <= preview.clientWidth ? bounds.width / 2 : centreX) * zoom - preview.clientWidth / 2;
+    preview.scrollTop = (oldHeight <= preview.clientHeight ? bounds.height / 2 : centreY) * zoom - preview.clientHeight / 2;
+    get('percent').textContent = zoom < .01 ? '<1%' : Math.round(zoom * 100) + '%';
+    get('smaller').disabled = zoom <= 0.25;
+    get('larger').disabled = zoom >= 3;
+  }
+
+  function fitTree(minimum = 0) {
+    const { width, height } = diagram.viewBox.baseVal;
+    setZoom(Math.max(minimum, Math.min(1, (preview.clientWidth - 2) / width, (preview.clientHeight - 2) / height)));
+  }
+
+  get('smaller').onclick = () => setZoom(Math.max(0.25, zoom / 1.25));
+  get('larger').onclick = () => setZoom(Math.max(0.25, zoom * 1.25));
+  get('fit').onclick = () => fitTree();
+
+  function markSelection() {
+    for (const item of document.querySelectorAll('[data-id]')) {
+      if (item.dataset.id === selectedId) item.setAttribute('aria-current', 'true');
+      else item.removeAttribute('aria-current');
+    }
+  }
+
+  function renderPreview() {
+    drawTree(layoutTree(tree.root));
+    setZoom(zoom);
+    renderOutline();
+    markSelection();
+  }
+
+  function renderOutline() {
+    const outline = get('outline');
+    outline.replaceChildren();
+    for (const { node, label, depth } of walk(tree.root)) {
+      const button = document.createElement('button');
+      const detail = document.createElement('span');
+      detail.textContent = (depth ? label : 'Start') + ' → ' + node.type;
+      button.append(detail, node.text.trim() || 'Untitled ' + node.type);
+      button.style.marginLeft = Math.min(depth * 1.25, 6) + 'rem';
+      button.dataset.id = node.id;
+      button.onclick = event => selectNode(node.id, event.detail ? 'pointer' : 'keyboard');
+      outline.append(button);
+    }
+  }
+
+  function answerRow(parent, branch, index) {
+    const row = document.createElement('div');
+    row.className = 'answer';
+    const input = document.createElement('input');
+    input.setAttribute('aria-label', 'Answer ' + (index + 1));
+    input.value = branch.label;
+    input.oninput = () => {
+      if (input.value.trim()) editText(input, branch, 'label');
+    };
+    input.onblur = () => {
+      if (!input.value.trim()) {
+        input.value = branch.label;
+        get('status').textContent = 'Answers need a label. Kept the previous label.';
+      }
+    };
+
+    const edit = document.createElement('button');
+    edit.className = 'secondary';
+    edit.textContent = 'Edit';
+    edit.setAttribute('aria-label', 'Edit ' + branch.child.type + ' for answer ' + (index + 1));
+    edit.onclick = () => selectNode(branch.child.id);
+    const remove = document.createElement('button');
+    remove.className = 'delete';
+    remove.textContent = 'Delete';
+    remove.setAttribute('aria-label', 'Delete answer ' + (index + 1));
+    remove.onclick = () => {
+      function removeAnswer() {
+        deleteBranch(parent, branch);
+        render();
+        get('questionChild').focus();
+        get('status').textContent = 'Answer deleted.';
+      }
+      if (!branch.child.branches.length) return removeAnswer();
+      const count = [...walk(branch.child)].length;
+      confirmAction('Delete “' + branch.label + '” and everything after it (' + count + ' items)?', 'Delete', removeAnswer);
+    };
+    row.append(input, edit, remove);
+    return row;
+  }
+
+  function renderEditor() {
+    const { node, parent } = findNode(selectedId);
+    const question = node.type === 'question';
+    get('title').value = tree.title;
+    get('parent').hidden = !parent;
+    get('parent').onclick = parent ? () => selectNode(parent.id) : null;
+    get('type').value = node.type;
+    get('outcome').disabled = node.branches.length > 0;
+    get('hint').hidden = !node.branches.length;
+    get('kind').textContent = question ? 'Question' : 'Outcome';
+    get('text').placeholder = question ? 'Type a question' : 'Type an outcome';
+    get('text').value = node.text;
+    get('answers').hidden = !question;
+    get('branches').replaceChildren(...node.branches.map((branch, i) => answerRow(node, branch, i)));
+    get('status').textContent = '';
+  }
+
+  function render() {
+    renderEditor();
+    renderPreview();
+  }
+
+  function selectNode(id, source = 'editor') {
+    if (!findNode(id)) return;
+    selectedId = id;
+    renderEditor();
+    markSelection();
+    const item = diagram.querySelector('[aria-current]').getBoundingClientRect();
+    const area = preview.getBoundingClientRect();
+    if (item.left < area.left || item.right > area.right) preview.scrollLeft += item.left - area.left + (item.width - area.width) / 2;
+    if (item.top < area.top || item.bottom > area.bottom) preview.scrollTop += item.top - area.top;
+    if (source === 'editor') get('text').focus();
+    if (source === 'pointer' && get('text').getBoundingClientRect().top < 0) get('editor').scrollIntoView({ block: 'start' });
+    if (source === 'keyboard') document.activeElement.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }
+
+  function addAnswer(type) {
+    const { node, depth } = findNode(selectedId);
+    if (depth + 1 >= maxLevels) return get('status').textContent = tooDeep;
+    if ([...walk(tree.root)].length >= maxNodes) return get('status').textContent = tooMany;
+    let number = node.branches.length + 1;
+    while (node.branches.some(branch => branch.label === 'Answer ' + number)) number++;
+    const label = 'Answer ' + number;
+    if (textLength() + label.length + nextNodeId().length > maxText) return get('status').textContent = tooLong;
+    if (!addBranch(node, label, type)) return;
+    render();
+    const input = get('branches').lastElementChild.querySelector('input');
+    input.focus();
+    input.select();
+    get('status').textContent = 'Name the answer, then choose Edit.';
+  }
+
+  function replaceTree(create) {
+    function replace() {
+      tree = create();
+      selectedId = tree.root.id;
+      nextId = 1;
+      importedIds = new Set([...walk(tree.root)].map(({ node }) => node.id));
+      exampleSnapshot = create === exampleTree ? JSON.stringify(tree) : null;
+      get('fileError').textContent = '';
+      render();
+      if (create === newTree) setZoom(1);
+      else fitTree(0.85);
+      preview.scrollTop = 0;
+      // In an uneven tree the root can be far from the middle of the diagram.
+      const root = diagram.querySelector('[aria-current]').getBBox();
+      preview.scrollLeft = (root.x + root.width / 2) * zoom - preview.clientWidth / 2;
+    }
+    const empty = !tree.title && !tree.root.text && !tree.root.branches.length && tree.root.type === 'question';
+    const unchanged = exampleSnapshot && JSON.stringify(tree) === exampleSnapshot;
+    if (empty || (unchanged && (create === newTree || create === exampleTree))) return replace();
+    if (create === newTree) confirmAction('Clear this tree and start again?', 'Reset', replace);
+    else if (create === exampleTree) confirmAction('Replace this tree with the task example?', 'Load example', replace);
+    else confirmAction('Replace this tree with the saved tree?', 'Open JSON', replace);
+  }
+
+  get('title').oninput = () => editText(get('title'), tree, 'title');
+  get('text').oninput = () => editText(get('text'), findNode(selectedId).node, 'text');
+  get('type').onchange = () => {
+    changeType(findNode(selectedId).node, get('type').value);
+    render();
+  };
+  get('questionChild').onclick = () => addAnswer('question');
+  get('outcomeChild').onclick = () => addAnswer('outcome');
+  get('cancel').onclick = () => get('confirm').close();
+  get('example').onclick = () => replaceTree(exampleTree);
+  get('reset').onclick = () => replaceTree(newTree);
+  render();
+</script>
+</body>
+</html>
