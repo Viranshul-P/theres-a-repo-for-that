@@ -1,0 +1,15 @@
+{
+  "name": "LibreOffice Writer",
+  "repo": "LibreOffice/core",
+  "site": "https://www.libreoffice.org",
+  "about": "A free word processor for letters, reports and other documents, part of the LibreOffice suite.",
+  "group": "Documents and reading",
+  "solves": ["write a letter without paying for Word", "free word processor for my computer", "save my letter as a PDF"],
+  "runsOn": ["Windows", "Mac", "Linux"],
+  "steps": [
+    "Download LibreOffice from libreoffice.org and install it.",
+    "Open LibreOffice Writer and type your letter.",
+    "To send it, choose File, then Export As, then Export as PDF."
+  ],
+  "watchOut": "Writer saves in its own .odt format. If someone needs a Word file, use File, then Save As, and pick a Word format."
+}
