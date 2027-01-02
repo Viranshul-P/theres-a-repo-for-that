@@ -1,0 +1,16 @@
+{
+  "name": "Puppy Linux",
+  "repo": "puppylinux-woof-CE/woof-CE",
+  "site": "https://puppylinux-woof-ce.github.io",
+  "about": "A small Linux system that starts from a USB stick and runs on modest hardware.",
+  "group": "Your computer",
+  "solves": ["run a computer from a USB stick without installing", "a small operating system for a very old PC", "use an old computer without touching the hard disk"],
+  "runsOn": ["Linux"],
+  "steps": [
+    "Download a Puppy from the download page on puppylinux-woof-ce.github.io.",
+    "Write the ISO file to a USB stick as a bootable image.",
+    "Start the computer from the stick. You may need to change the boot order in its settings.",
+    "When you shut down, choose whether to save your session."
+  ],
+  "watchOut": "Writing the image erases the USB stick, so pick the right drive."
+}
